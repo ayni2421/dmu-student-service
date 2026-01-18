@@ -30,10 +30,10 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/yourusername/dmu-service-hub.git"
+    "url": "https://github.com/ayni2421/dmu-service-hub.git"
   },
   "bugs": {
-    "url": "https://github.com/yourusername/dmu-service-hub/issues"
+    "url": "https://github.com/ayni2421/dmu-service-hub/issues"
   },
-  "homepage": "https://github.com/yourusername/dmu-service-hub#readme"
+  "homepage": "https://github.com/ayni2421/dmu-service-hub#readme"
 }

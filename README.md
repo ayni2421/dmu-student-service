@@ -38,7 +38,7 @@ A comprehensive student service management system for De Montfort University, bu
 
 ### 1. Clone the repository
 ```bash
-git clone https://github.com/yourusername/dmu-service-hub.git
+git clone https://github.com/ayni2421/dmu-service-hub.git
 cd dmu-service-hub
 ```
 
@@ -195,7 +195,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ## 👥 Authors
 
-- **Student Name** - *Initial work* - [YourGitHub](https://github.com/yourusername)
+- **Student Name** - *Initial work* - [ayni2421](https://github.com/ayni2421)
 
 ## 🙏 Acknowledgments
 

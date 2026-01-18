@@ -71,7 +71,7 @@ dmu-service-hub/
 ### For New Users
 ```bash
 # Clone the repository (after pushing to GitHub)
-git clone https://github.com/yourusername/dmu-service-hub.git
+git clone https://github.com/ayni2421/dmu-service-hub.git
 cd dmu-service-hub
 
 # Run automated setup
@@ -152,7 +152,7 @@ The project is now ready for:
 1. **GitHub Repository Creation**:
    ```bash
    # Create repository on GitHub, then:
-   git remote add origin https://github.com/yourusername/dmu-service-hub.git
+   git remote add origin https://github.com/ayni2421/dmu-service-hub.git
    git branch -M main
    git push -u origin main
    ```
