@@ -1,0 +1,39 @@
+{
+  "name": "dmu-service-hub",
+  "version": "1.0.0",
+  "description": "A comprehensive student service management system for De Montfort University",
+  "type": "module",
+  "scripts": {
+    "setup": "node setup.js",
+    "dev": "concurrently \"cd backend && npm run dev\" \"cd frontend && npm run dev\"",
+    "install:all": "npm install && cd backend && npm install && cd ../frontend && npm install",
+    "test": "cd backend && npm test && cd ../frontend && npm test",
+    "build": "cd frontend && npm run build",
+    "start": "cd backend && npm start"
+  },
+  "keywords": [
+    "student-services",
+    "university",
+    "management-system",
+    "react",
+    "nodejs",
+    "postgresql"
+  ],
+  "author": "DMU Service Hub Team",
+  "license": "MIT",
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  },
+  "engines": {
+    "node": ">=16.0.0",
+    "npm": ">=8.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yourusername/dmu-service-hub.git"
+  },
+  "bugs": {
+    "url": "https://github.com/yourusername/dmu-service-hub/issues"
+  },
+  "homepage": "https://github.com/yourusername/dmu-service-hub#readme"
+}
