@@ -1,191 +1,212 @@
 # DMU Service Hub
 
-A comprehensive student service management system for De Montfort University, built with React.js, Node.js, Express, and PostgreSQL.
+A comprehensive digital service platform for Debre Markos University, streamlining student services, request management, and administrative workflows.
 
-## 🚀 Features
+## 🌟 Features
 
-- **Student Portal**: Submit and track service requests
-- **Admin Dashboard**: Manage requests, users, and system settings
-- **Real-time Notifications**: WebSocket-based instant updates
-- **Role-based Access Control**: Different access levels for students, staff, and administrators
-- **Document Management**: Upload and manage supporting documents
-- **Payment Tracking**: Handle payment-related requests and proofs
+### Multi-Role Workflow System
+- **Sequential Processing**: Requests flow through multiple departments automatically
+- **Visual Progress Tracking**: Real-time workflow progress for staff and students
+- **Automatic Routing**: Smart assignment to appropriate roles based on request type
+- **Complete Audit Trail**: Full history of processing steps and decisions
+
+### Role-Based Access Control
+- **Secure Data Isolation**: Each role sees only relevant information
+- **Permission-Based Actions**: Granular control over user capabilities
+- **Work Distribution**: Superadmin can distribute work across staff members
+
+### Integrated Payment Processing
+- **Finance Officer Integration**: Seamless payment verification workflows
+- **Automatic Pickup ID Generation**: Generated after successful payment verification
+- **Real-time Status Updates**: Live payment and request status tracking
+
+### Student Services
+- **Request Submission**: Easy-to-use request forms with file attachments
+- **Status Tracking**: Real-time updates on request progress
+- **Profile Management**: Comprehensive student profile system
 - **Campus Information**: Interactive campus guide and information system
 
-## 🛠️ Tech Stack
+## 🏗️ System Architecture
 
-### Backend
-- **Node.js** with Express.js
-- **PostgreSQL** with Sequelize ORM
-- **JWT** for authentication
-- **Socket.io** for real-time communication
-- **Multer** for file uploads
-- **Nodemailer** for email notifications
+### Backend (Node.js/Express)
+- RESTful API with JWT authentication
+- PostgreSQL database with Sequelize ORM
+- Real-time notifications with WebSocket
+- Role-based middleware and permissions
+- Advanced workflow engine
 
-### Frontend
-- **React.js** with React Router
-- **Bootstrap** for responsive UI
-- **Axios** for API communication
-- **Socket.io-client** for real-time updates
+### Frontend (React/Vite)
+- Modern React with hooks and context
+- Bootstrap for responsive UI
+- Real-time updates and notifications
+- Role-specific dashboards and interfaces
 
-## 📋 Prerequisites
+## 👥 User Roles
 
+### Students
+- Submit and track requests
+- Manage personal profiles
+- Make payments and view status
+- Access campus information
+
+### Staff Roles
+
+#### Superadmin
+- Complete system oversight
+- Work distribution and assignment
+- User management and system administration
+
+#### Admin
+- System administration
+- User and department management
+- Full request and payment oversight
+
+#### Registrar
+- Academic record verification
+- Document preparation and issuance
+- Student academic data management
+
+#### Finance Officer
+- Payment verification and processing
+- Fee management and financial oversight
+- Integration with academic workflows
+
+#### Department Head
+- Department-specific approvals
+- Academic program oversight
+- Faculty coordination
+
+#### Student Affairs
+- Student services and support
+- Non-academic request processing
+- Student welfare coordination
+
+## 🔄 Workflow Examples
+
+### Transcript Request
+1. **Student** submits transcript request
+2. **Registrar** verifies academic records
+3. **Finance Officer** processes payment
+4. **Registrar** prepares and issues document
+5. **System** generates pickup ID
+
+### Diploma Request
+1. **Student** submits diploma request
+2. **Registrar** verifies graduation requirements
+3. **Department Head** approves department requirements
+4. **Finance Officer** processes fees
+5. **Registrar** prepares diploma
+6. **System** generates pickup ID
+
+## 🚀 Getting Started
+
+### Prerequisites
 - Node.js (v16 or higher)
 - PostgreSQL (v12 or higher)
 - npm or yarn package manager
 
-## 🔧 Installation
+### Installation
 
-### 1. Clone the repository
-```bash
-git clone https://github.com/ayni2421/dmu-service-hub.git
-cd dmu-service-hub
-```
+1. **Clone the repository**
+   ```bash
+   git clone https://github.com/your-username/dmu-service-hub.git
+   cd dmu-service-hub
+   ```
 
-### 2. Backend Setup
-```bash
-cd backend
-npm install
-```
+2. **Backend Setup**
+   ```bash
+   cd backend
+   npm install
+   cp .env.example .env
+   # Configure your database and environment variables
+   npm start
+   ```
 
-Copy the environment template and configure your settings:
-```bash
-cp .env.example .env
-```
+3. **Frontend Setup**
+   ```bash
+   cd frontend
+   npm install
+   npm run dev
+   ```
 
-Edit `.env` file with your database and email configuration:
+4. **Database Setup**
+   ```bash
+   # The application will automatically create tables and seed initial data
+   # Make sure PostgreSQL is running and configured in .env
+   ```
+
+### Environment Variables
+
+Create `.env` files in both backend and frontend directories:
+
+**Backend (.env)**
 ```env
-# Database Configuration
+NODE_ENV=development
+PORT=5003
 DB_HOST=localhost
-DB_PORT=5432
 DB_NAME=dmu_portal
 DB_USER=your_db_user
 DB_PASSWORD=your_db_password
-
-# JWT Secret (use a strong random string)
-JWT_SECRET=your_jwt_secret_key_here
-
-# Email Configuration
-EMAIL_USER=your_email@gmail.com
-EMAIL_PASSWORD=your_app_password
-EMAIL_FROM=DMU Service Hub <your_email@gmail.com>
+JWT_SECRET=your_jwt_secret
+CLIENT_ORIGIN=http://localhost:5175
 ```
 
-### 3. Frontend Setup
-```bash
-cd ../frontend
-npm install
+**Frontend (.env)**
+```env
+VITE_API_BASE_URL=http://localhost:5003/api
 ```
 
-Copy the environment template:
-```bash
-cp .env.example .env
-```
+## 📱 Usage
 
-### 4. Database Setup
-Create a PostgreSQL database named `dmu_portal` and ensure your database user has the necessary permissions.
+### For Students
+1. Register with your student email
+2. Complete your profile information
+3. Submit requests through the request form
+4. Track progress in your dashboard
+5. Make payments when required
+6. Use pickup ID to collect documents
 
-## 🚀 Running the Application
+### For Staff
+1. Login with your staff credentials
+2. Access role-specific dashboard
+3. Process requests assigned to your role
+4. Advance workflows to next steps
+5. Verify payments (Finance Officers)
+6. Generate reports and analytics
 
-### Development Mode
+## 🛡️ Security Features
 
-1. **Start the backend server:**
-```bash
-cd backend
-npm run dev
-```
-The backend will run on `http://localhost:5003`
+- JWT-based authentication
+- Role-based access control
+- Data encryption and validation
+- Secure file upload handling
+- SQL injection prevention
+- XSS protection
 
-2. **Start the frontend development server:**
-```bash
-cd frontend
-npm run dev
-```
-The frontend will run on `http://localhost:5175`
-
-### Production Mode
-
-1. **Build the frontend:**
-```bash
-cd frontend
-npm run build
-```
-
-2. **Start the backend:**
-```bash
-cd backend
-npm start
-```
-
-## 📚 API Documentation
+## 🔧 API Documentation
 
 ### Authentication Endpoints
-- `POST /api/auth/register` - User registration
 - `POST /api/auth/login` - User login
-- `POST /api/auth/forgot-password` - Request password reset
-- `POST /api/auth/reset-password` - Reset password
+- `POST /api/auth/register` - Student registration
+- `POST /api/auth/forgot-password` - Password reset request
+- `POST /api/auth/reset-password` - Password reset confirmation
 
 ### Request Management
-- `GET /api/requests/my` - Get user's requests
-- `POST /api/requests` - Submit new request
-- `GET /api/request-types` - Get available request types
+- `GET /api/admin/requests` - Get requests (role-filtered)
+- `PUT /api/admin/requests/:id` - Update request
+- `POST /api/admin/requests/:id/advance-workflow` - Advance workflow
+- `GET /api/admin/requests/:id/workflow-status` - Get workflow status
 
-### Admin Endpoints
-- `GET /api/admin/requests` - Get all requests (admin only)
-- `PUT /api/admin/requests/:id` - Update request status
-- `GET /api/admin/users` - Get all users
-
-## 🔐 User Roles
-
-- **Student**: Can submit requests, view their own requests, manage profile
-- **Staff**: Can view and process requests in their department
-- **Admin**: Full system access, user management, system configuration
-- **Registrar**: Handle academic-related requests
-- **Finance Officer**: Handle payment-related requests
-
-## 🧪 Testing
-
-Run backend tests:
-```bash
-cd backend
-npm test
-```
-
-Run frontend tests:
-```bash
-cd frontend
-npm test
-```
-
-## 📁 Project Structure
-
-```
-dmu-service-hub/
-├── backend/
-│   ├── config/          # Database and app configuration
-│   ├── controllers/     # Route controllers
-│   ├── middleware/      # Custom middleware
-│   ├── models/          # Sequelize models
-│   ├── routes/          # API routes
-│   ├── services/        # Business logic services
-│   ├── uploads/         # File upload directory
-│   └── server.js        # Main server file
-├── frontend/
-│   ├── src/
-│   │   ├── components/  # React components
-│   │   ├── pages/       # Page components
-│   │   ├── context/     # React context
-│   │   ├── hooks/       # Custom hooks
-│   │   └── services/    # API services
-│   └── public/          # Static assets
-└── README.md
-```
+### Payment Processing
+- `GET /api/admin/payments` - Get payments (role-filtered)
+- `PUT /api/admin/requests/:id/verify-payment` - Verify payment
+- `POST /api/payments` - Submit payment
 
 ## 🤝 Contributing
 
 1. Fork the repository
 2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add some amazing feature'`)
+3. Commit your changes (`git commit -m 'Add amazing feature'`)
 4. Push to the branch (`git push origin feature/amazing-feature`)
 5. Open a Pull Request
 
@@ -193,25 +214,19 @@ dmu-service-hub/
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
-## 👥 Authors
-
-- **Student Name** - *Initial work* - [ayni2421](https://github.com/ayni2421)
-
 ## 🙏 Acknowledgments
 
-- De Montfort University for the project requirements
-- All contributors who helped with the development
-- Open source libraries and frameworks used in this project
+- Debre Markos University for project requirements
+- React and Node.js communities for excellent documentation
+- Bootstrap team for responsive design components
 
 ## 📞 Support
 
-For support, email your_email@example.com or create an issue in this repository.
+For support and questions:
+- Create an issue in this repository
+- Contact the development team
+- Check the documentation in the `/docs` folder
 
-## 🔄 Version History
+---
 
-- **v1.0.0** - Initial release with core functionality
-  - User authentication and authorization
-  - Request management system
-  - Admin dashboard
-  - Real-time notifications
-  - File upload capabilities
+**Built with ❤️ for Debre Markos University**

@@ -171,7 +171,7 @@ export default function AdminPaymentsPage() {
       <div className="container mt-5">
         <Alert variant="danger" className="d-flex justify-content-between align-items-center">
           <span>{error}</span>
-          <Button variant="outline-light" size="sm" onClick={fetchPayments}>
+          <Button variant="outline-light" onClick={fetchPayments}>
             Retry
           </Button>
         </Alert>

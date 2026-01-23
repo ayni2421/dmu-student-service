@@ -1,13 +1,16 @@
 import Department from '../models/Department.js';
+
+// Create a new department
 export const createDepartment = async (req, res) => {
   try {
-    const { name, description, yearsOfStudy } = req.body;
-    const department = await Department.create({ name, description, yearsOfStudy });
+    const department = await Department.create(req.body);
     res.status(201).json(department);
   } catch (error) {
     res.status(400).json({ message: error.message });
   }
 };
+
+// Get all departments
 export const getDepartments = async (req, res) => {
   try {
     const departments = await Department.findAll();
@@ -17,6 +20,7 @@ export const getDepartments = async (req, res) => {
   }
 };
 
+// Get department by ID
 export const getDepartmentById = async (req, res) => {
   try {
     const department = await Department.findByPk(req.params.id);
@@ -30,17 +34,16 @@ export const getDepartmentById = async (req, res) => {
   }
 };
 
-
+// Update department
 export const updateDepartment = async (req, res) => {
   try {
-    const { name, description, yearsOfStudy } = req.body;
     const department = await Department.findByPk(req.params.id);
-
     if (department) {
-      department.name = name || department.name;
-      department.description = description || department.description;
-      department.yearsOfStudy = yearsOfStudy || department.yearsOfStudy;
-
+      Object.keys(req.body).forEach(key => {
+        if (req.body[key] !== undefined) {
+          department[key] = req.body[key];
+        }
+      });
       const updatedDepartment = await department.save();
       res.status(200).json(updatedDepartment);
     } else {
@@ -51,10 +54,10 @@ export const updateDepartment = async (req, res) => {
   }
 };
 
+// Delete department
 export const deleteDepartment = async (req, res) => {
   try {
     const department = await Department.findByPk(req.params.id);
-
     if (department) {
       await department.destroy();
       res.status(200).json({ message: 'Department removed' });

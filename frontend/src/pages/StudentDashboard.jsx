@@ -192,9 +192,6 @@ export default function StudentDashboard() {
                     <i className="fas fa-plus me-2"></i>New Request
                   </Link>
                 )}
-                <Link to="/notifications" className="btn btn-outline-secondary">
-                  <i className="fas fa-bell me-2"></i>Notifications {unreadCount > 0 && <Badge bg="danger">{unreadCount}</Badge>}
-                </Link>
               </div>
             </Card.Body>
           </Card>
@@ -206,7 +203,7 @@ export default function StudentDashboard() {
         <Card.Body>
           <div className="d-flex justify-content-between align-items-center mb-3">
             <h5 className="mb-0">Recent Requests</h5>
-            <Link to="/submit-request" className="btn btn-sm btn-primary">
+            <Link to="/submit-request" className="btn btn-primary">
               <i className="fas fa-plus me-1"></i>New
             </Link>
           </div>
@@ -244,7 +241,7 @@ export default function StudentDashboard() {
                       </td>
                       <td className="text-muted small">{new Date(req.createdAt).toLocaleDateString()}</td>
                       <td className="text-end">
-                        <Link to={`/requests/${req.id}`} className="btn btn-sm btn-outline-primary">
+                        <Link to={`/requests/${req.id}`} className="btn btn-outline-primary">
                           View
                         </Link>
                       </td>
@@ -265,7 +262,7 @@ export default function StudentDashboard() {
               Notifications
               {unreadCount > 0 && <Badge bg="danger" className="ms-2">{unreadCount}</Badge>}
             </h5>
-            <Link to="/notifications" className="btn btn-sm btn-outline-secondary">View All</Link>
+            <Link to="/notifications" className="btn btn-outline-secondary">View All</Link>
           </div>
           {loadingNotifications ? (
             <div className="text-center py-4"><Spinner animation="border" variant="primary" /></div>
@@ -301,7 +298,7 @@ export default function StudentDashboard() {
                       )}
                     </div>
                     {!n.read && (
-                      <Button variant="link" size="sm" className="text-decoration-none" onClick={() => markAsRead(n.id)}>
+                      <Button variant="link" className="text-decoration-none" onClick={() => markAsRead(n.id)}>
                         <i className="fas fa-check"></i>
                       </Button>
                     )}

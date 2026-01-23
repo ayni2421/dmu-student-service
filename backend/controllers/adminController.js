@@ -8,34 +8,75 @@ import { sendEmail } from "../services/emailService.js";
 import StudentProfile from "../models/StudentProfile.js";
 import { validationResult } from "express-validator"; // Import validationResult
 import bcrypt from "bcryptjs";
-import { createNotificationForUser } from "../services/notificationService.js";
 import WorkflowEngine from "../services/workflowService.js";
+import { createNotificationForUser } from "../services/notificationService.js";
+import { Op } from "sequelize";
 
 export const getAllRequests = async (req, res) => {
   try {
-    console.log("=== ADMIN getAllRequests called ===");
+    let whereClause = {};
     
+    // Filter requests based on user role
+    switch (req.user.role) {
+      case 'superadmin':
+      case 'admin':
+        // Superadmin and admin can see all requests
+        break;
+        
+      case 'registrar':
+        // Registrar sees requests assigned to them or academic-related requests
+        whereClause = {
+          [Op.or]: [
+            { assigned_to: req.user.id },
+            { status: { [Op.in]: ['pending', 'academic_review', 'in_progress'] } }
+          ]
+        };
+        break;
+        
+      case 'finance_officer':
+        // Finance officer sees payment-related requests
+        whereClause = {
+          [Op.or]: [
+            { assigned_to: req.user.id },
+            { payment_required: true },
+            { status: { [Op.in]: ['payment_processing', 'pending_payment'] } }
+          ]
+        };
+        break;
+        
+      case 'department_head':
+        // Department head sees requests from their department or assigned to them
+        whereClause = {
+          [Op.or]: [
+            { assigned_to: req.user.id },
+            { status: { [Op.in]: ['department_approval', 'pending'] } }
+          ]
+        };
+        break;
+        
+      case 'student_affairs':
+        // Student affairs sees student service requests
+        whereClause = {
+          [Op.or]: [
+            { assigned_to: req.user.id },
+            { status: { [Op.in]: ['student_services', 'pending'] } }
+          ]
+        };
+        break;
+        
+      default:
+        // Other roles only see requests assigned to them
+        whereClause = { assigned_to: req.user.id };
+    }
+
     const rows = await Request.findAll({
+      where: whereClause,
       include: [
         User,
         { model: RequestType, required: false }, // Optional for custom types
         Department
       ],
       order: [["createdAt","DESC"]]
-    });
-
-    console.log(`Found ${rows.length} requests`);
-
-    // Debug: Check attachments data
-    console.log("=== ADMIN REQUESTS DEBUG ===");
-    rows.forEach((row, index) => {
-      console.log(`Request ${index + 1} (ID: ${row.id}):`);
-      console.log(`  Attachments:`, row.attachments);
-      console.log(`  Attachments type:`, typeof row.attachments);
-      if (row.attachments) {
-        console.log(`  Attachments length:`, Array.isArray(row.attachments) ? row.attachments.length : 'N/A');
-      }
-      console.log('---');
     });
 
     res.json(rows);
@@ -50,7 +91,33 @@ export const getAllRequests = async (req, res) => {
 
 export const getAllPayments = async (req, res) => {
   try {
+    let whereClause = {};
+    
+    // Filter payments based on user role
+    switch (req.user.role) {
+      case 'superadmin':
+      case 'admin':
+        // Superadmin and admin can see all payments
+        break;
+        
+      case 'finance_officer':
+        // Finance officer sees payments that need verification or are assigned to them
+        whereClause = {
+          [Op.or]: [
+            { '$Request.assigned_to$': req.user.id },
+            { '$Request.payment_required$': true },
+            { '$Request.payment_status$': { [Op.in]: ['pending', 'paid'] } }
+          ]
+        };
+        break;
+        
+      default:
+        // Other roles shouldn't see payments
+        return res.status(403).json({ message: "Access denied - insufficient permissions for payments" });
+    }
+
     const payments = await Payment.findAll({
+      where: whereClause,
       include: [
         {
           model: User,
@@ -58,7 +125,7 @@ export const getAllPayments = async (req, res) => {
         },
         {
           model: Request,
-          attributes: ["id", "description", "status", "custom_type_name"],
+          attributes: ["id", "description", "status", "custom_type_name", "assigned_to", "payment_required", "payment_status"],
           include: [{
             model: RequestType,
             attributes: ["name"],
@@ -101,8 +168,6 @@ export const addDepartment = async (req, res) => {
 export const updateRequestAdmin = async (req, res) => {
   const id = req.params.id;
   const { status, notes, assigned_to, payment_required, fee_amount, payment_instructions } = req.body;
-
-  console.log("Incoming status for update:", status); // Log the incoming status
 
   // Check for validation errors from express-validator
   const errors = validationResult(req);
@@ -209,10 +274,15 @@ export const updateRequestAdmin = async (req, res) => {
       ],
     });
 
-    // Handle workflow status changes
+    // Handle workflow status changes and advancement
     if (status && status !== request.status) {
       try {
-        await WorkflowEngine.handleStatusChange(request.id, status, req.user.id);
+        await WorkflowEngine.handleStatusChange(request.id, status, req.user);
+        
+        // If status is approved/completed, advance workflow if applicable
+        if (['approved', 'completed'].includes(status) && request.workflow_roles && request.workflow_roles.length > 0) {
+          await WorkflowEngine.advanceWorkflow(request, req.user);
+        }
       } catch (workflowError) {
         console.error("Workflow status change error:", workflowError);
         // Continue with normal processing even if workflow fails
@@ -498,5 +568,185 @@ export const updateStudentAdmin = async (req, res) => {
   } catch (error) {
     console.error("Error updating student for admin:", error);
     res.status(500).json({ message: "Failed to update student due to server error." });
+  }
+};
+
+// Finance Officer Payment Verification
+export const verifyPayment = async (req, res) => {
+  try {
+    const { requestId } = req.params;
+    const { paymentVerified, verificationNotes } = req.body;
+    
+    // Only finance officers can verify payments
+    if (req.user.role !== 'finance_officer' && req.user.role !== 'superadmin' && req.user.role !== 'admin') {
+      return res.status(403).json({ message: "Only finance officers can verify payments" });
+    }
+
+    const request = await Request.findByPk(requestId, {
+      include: [User, RequestType, Department]
+    });
+
+    if (!request) {
+      return res.status(404).json({ message: "Request not found" });
+    }
+
+    if (!request.payment_required) {
+      return res.status(400).json({ message: "This request does not require payment" });
+    }
+
+    // Handle payment verification through workflow engine
+    await WorkflowEngine.handlePaymentVerification(request, req.user, paymentVerified);
+
+    // Add verification notes if provided
+    if (verificationNotes) {
+      await request.update({
+        notes: (request.notes || '') + `\n[FINANCE VERIFICATION] ${verificationNotes}`
+      });
+    }
+
+    // Reload request with updated data
+    await request.reload({
+      include: [User, RequestType, Department]
+    });
+
+    res.json({
+      success: true,
+      message: paymentVerified ? "Payment verified successfully" : "Payment verification failed",
+      request: request,
+      pickupId: request.pickup_id
+    });
+
+  } catch (error) {
+    console.error("Payment verification error:", error);
+    res.status(500).json({ 
+      message: "Failed to verify payment", 
+      error: error.message 
+    });
+  }
+};
+
+// Generate Pickup ID for completed requests
+export const generatePickupId = async (req, res) => {
+  try {
+    const { requestId } = req.params;
+    
+    const request = await Request.findByPk(requestId, {
+      include: [User, RequestType, Department]
+    });
+
+    if (!request) {
+      return res.status(404).json({ message: "Request not found" });
+    }
+
+    if (request.pickup_id) {
+      return res.json({ 
+        message: "Pickup ID already exists", 
+        pickupId: request.pickup_id 
+      });
+    }
+
+    const pickupId = await WorkflowEngine.generatePickupId(request);
+    
+    await request.update({ 
+      pickup_id: pickupId,
+      status: 'ready_for_pickup'
+    });
+
+    res.json({
+      success: true,
+      message: "Pickup ID generated successfully",
+      pickupId: pickupId
+    });
+
+  } catch (error) {
+    console.error("Pickup ID generation error:", error);
+    res.status(500).json({ 
+      message: "Failed to generate pickup ID", 
+      error: error.message 
+    });
+  }
+};
+
+// Advance workflow to next role
+export const advanceWorkflow = async (req, res) => {
+  try {
+    const { requestId } = req.params;
+    
+    const request = await Request.findByPk(requestId, {
+      include: [User, RequestType, Department]
+    });
+
+    if (!request) {
+      return res.status(404).json({ message: "Request not found" });
+    }
+
+    if (!request.workflow_roles || request.workflow_roles.length === 0) {
+      return res.status(400).json({ message: "This request does not have a multi-role workflow" });
+    }
+
+    if (request.workflow_completed) {
+      return res.status(400).json({ message: "Workflow is already completed" });
+    }
+
+    // Advance to next role in workflow
+    await WorkflowEngine.advanceWorkflow(request, req.user);
+
+    // Reload request with updated data
+    await request.reload({
+      include: [User, RequestType, Department]
+    });
+
+    res.json({
+      success: true,
+      message: "Workflow advanced successfully",
+      request: request,
+      currentStep: request.current_workflow_step,
+      totalSteps: request.workflow_roles.length,
+      nextRole: request.workflow_roles[request.current_workflow_step],
+      completed: request.workflow_completed
+    });
+
+  } catch (error) {
+    console.error("Workflow advancement error:", error);
+    res.status(500).json({ 
+      message: "Failed to advance workflow", 
+      error: error.message 
+    });
+  }
+};
+
+// Get workflow status for a request
+export const getWorkflowStatus = async (req, res) => {
+  try {
+    const { requestId } = req.params;
+    
+    const request = await Request.findByPk(requestId, {
+      include: [User, RequestType, Department]
+    });
+
+    if (!request) {
+      return res.status(404).json({ message: "Request not found" });
+    }
+
+    const workflowStatus = {
+      hasWorkflow: request.workflow_roles && request.workflow_roles.length > 0,
+      roles: request.workflow_roles || [],
+      currentStep: request.current_workflow_step || 0,
+      history: request.workflow_history || [],
+      completed: request.workflow_completed || false,
+      currentRole: request.workflow_roles ? request.workflow_roles[request.current_workflow_step] : null,
+      nextRole: request.workflow_roles && request.current_workflow_step < request.workflow_roles.length - 1 
+        ? request.workflow_roles[request.current_workflow_step + 1] 
+        : null
+    };
+
+    res.json(workflowStatus);
+
+  } catch (error) {
+    console.error("Get workflow status error:", error);
+    res.status(500).json({ 
+      message: "Failed to get workflow status", 
+      error: error.message 
+    });
   }
 };

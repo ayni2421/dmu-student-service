@@ -13,6 +13,7 @@ const User = sequelize.define("User", {
     validate: {
       isIn: [[
         'student',           // Students
+        'superadmin',       // Super Administrator (full access + work sharing)
         'admin',            // System Administrator (full access)
         'registrar',        // Academic Records Officer
         'finance_officer',  // Payment & Fee Management

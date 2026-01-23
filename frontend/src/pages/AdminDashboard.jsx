@@ -18,6 +18,7 @@ import {
 
 const getRoleName = (role) => {
   const roleNames = {
+    superadmin: 'Super Administrator',
     admin: 'System Administrator',
     registrar: 'Academic Registrar',
     finance_officer: 'Finance Officer',
@@ -34,16 +35,17 @@ const getRoleName = (role) => {
 
 const getRolePermissions = (role) => {
   const permissions = {
+    superadmin: ['requests', 'payments', 'students', 'departments', 'notifications', 'system', 'assignments', 'users'], // Full access + work sharing
     admin: ['requests', 'payments', 'students', 'departments', 'notifications', 'system'],
     registrar: ['requests', 'students', 'notifications'], // Academic records only
     finance_officer: ['payments', 'notifications'], // Payments only
-    department_head: ['requests', 'notifications'], // Department requests only
-    student_affairs: ['requests', 'notifications'], // Student services only
-    it_support: ['notifications'], // Notifications only
-    librarian: ['notifications'], // Notifications only
-    security: ['notifications'], // Notifications only
-    maintenance: ['notifications'], // Notifications only
-    hr_staff: ['notifications'] // Notifications only
+    department_head: ['requests', 'notifications', 'departments'], // Department requests + department management
+    student_affairs: ['requests', 'notifications', 'students'], // Student services + student management
+    it_support: ['notifications', 'system'], // IT notifications + system access
+    librarian: ['notifications'], // Library notifications only
+    security: ['notifications'], // Security notifications only
+    maintenance: ['notifications'], // Maintenance notifications only
+    hr_staff: ['notifications', 'students'] // HR notifications + student records
   };
   return permissions[role] || ['notifications'];
 };
@@ -305,6 +307,290 @@ export default function AdminDashboard() {
         </div>
         
         <div className="dashboard-widgets">
+          {/* Role-Specific Work Sections */}
+          {user?.role === 'superadmin' && (
+            <div className="widget">
+              <div className="widget-header">
+                <h3>SuperAdmin Work Center</h3>
+              </div>
+              <div className="widget-content">
+                <div className="work-section">
+                  <h4>Work Distribution & Management</h4>
+                  <div className="work-items">
+                    <div className="work-item">
+                      <span>Distribute incoming requests to appropriate staff</span>
+                      <Badge bg="primary">{pendingRequests} pending</Badge>
+                    </div>
+                    <div className="work-item">
+                      <span>Monitor all system operations and staff performance</span>
+                      <Badge bg="success">Active</Badge>
+                    </div>
+                    <div className="work-item">
+                      <span>Manage user accounts and role assignments</span>
+                      <Badge bg="info">Available</Badge>
+                    </div>
+                    <div className="work-item">
+                      <span>Process high-priority or escalated requests</span>
+                      <Badge bg="warning">Ready</Badge>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {user?.role === 'admin' && (
+            <div className="widget">
+              <div className="widget-header">
+                <h3>Admin Work Center</h3>
+              </div>
+              <div className="widget-content">
+                <div className="work-section">
+                  <h4>System Administration Tasks</h4>
+                  <div className="work-items">
+                    <div className="work-item">
+                      <span>Process and approve general requests</span>
+                      <Badge bg="primary">{pendingRequests} pending</Badge>
+                    </div>
+                    <div className="work-item">
+                      <span>Manage system settings and configurations</span>
+                      <Badge bg="success">Available</Badge>
+                    </div>
+                    <div className="work-item">
+                      <span>Oversee payment processing and verification</span>
+                      <Badge bg="info">{pendingPayments} pending</Badge>
+                    </div>
+                    <div className="work-item">
+                      <span>Monitor student records and profiles</span>
+                      <Badge bg="secondary">Active</Badge>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {user?.role === 'registrar' && (
+            <div className="widget">
+              <div className="widget-header">
+                <h3>Registrar Work Center</h3>
+              </div>
+              <div className="widget-content">
+                <div className="work-section">
+                  <h4>Academic Records Management</h4>
+                  <div className="work-items">
+                    <div className="work-item">
+                      <span>Process transcript and certificate requests</span>
+                      <Badge bg="primary">{requests.filter(r => r.RequestType?.name?.toLowerCase().includes('transcript') || r.RequestType?.name?.toLowerCase().includes('certificate')).length} pending</Badge>
+                    </div>
+                    <div className="work-item">
+                      <span>Verify and update student academic records</span>
+                      <Badge bg="info">Available</Badge>
+                    </div>
+                    <div className="work-item">
+                      <span>Handle enrollment and graduation documentation</span>
+                      <Badge bg="success">Ready</Badge>
+                    </div>
+                    <div className="work-item">
+                      <span>Manage student profile completeness</span>
+                      <Badge bg="warning">{students.filter(s => !s.StudentProfile?.department_id).length} incomplete</Badge>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {user?.role === 'finance_officer' && (
+            <div className="widget">
+              <div className="widget-header">
+                <h3>Finance Officer Work Center</h3>
+              </div>
+              <div className="widget-content">
+                <div className="work-section">
+                  <h4>Payment & Fee Management</h4>
+                  <div className="work-items">
+                    <div className="work-item">
+                      <span>Verify and approve payment submissions</span>
+                      <Badge bg="primary">{requests.filter(r => r.payment_required && r.payment_status === 'pending').length} pending</Badge>
+                    </div>
+                    <div className="work-item">
+                      <span>Process payment verifications for pickup</span>
+                      <Badge bg="warning">{requests.filter(r => r.payment_status === 'paid').length} to verify</Badge>
+                    </div>
+                    <div className="work-item">
+                      <span>Set fees for various request types</span>
+                      <Badge bg="info">Available</Badge>
+                    </div>
+                    <div className="work-item">
+                      <span>Generate financial reports and statements</span>
+                      <Badge bg="success">Ready</Badge>
+                    </div>
+                    <div className="work-item">
+                      <span>Handle payment-related inquiries</span>
+                      <Badge bg="secondary">Active</Badge>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {user?.role === 'department_head' && (
+            <div className="widget">
+              <div className="widget-header">
+                <h3>Department Head Work Center</h3>
+              </div>
+              <div className="widget-content">
+                <div className="work-section">
+                  <h4>Department Management</h4>
+                  <div className="work-items">
+                    <div className="work-item">
+                      <span>Approve department-specific requests</span>
+                      <Badge bg="primary">{requests.filter(r => r.department_id).length} pending</Badge>
+                    </div>
+                    <div className="work-item">
+                      <span>Manage department settings and policies</span>
+                      <Badge bg="info">Available</Badge>
+                    </div>
+                    <div className="work-item">
+                      <span>Oversee student academic progress</span>
+                      <Badge bg="success">Active</Badge>
+                    </div>
+                    <div className="work-item">
+                      <span>Handle departmental administrative tasks</span>
+                      <Badge bg="secondary">Ready</Badge>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {user?.role === 'student_affairs' && (
+            <div className="widget">
+              <div className="widget-header">
+                <h3>Student Affairs Work Center</h3>
+              </div>
+              <div className="widget-content">
+                <div className="work-section">
+                  <h4>Student Services Management</h4>
+                  <div className="work-items">
+                    <div className="work-item">
+                      <span>Process student service requests</span>
+                      <Badge bg="primary">{requests.filter(r => r.RequestType?.name?.toLowerCase().includes('service') || r.RequestType?.name?.toLowerCase().includes('support')).length} pending</Badge>
+                    </div>
+                    <div className="work-item">
+                      <span>Manage student profiles and records</span>
+                      <Badge bg="info">{students.length} total</Badge>
+                    </div>
+                    <div className="work-item">
+                      <span>Handle student welfare and support issues</span>
+                      <Badge bg="success">Available</Badge>
+                    </div>
+                    <div className="work-item">
+                      <span>Coordinate student activities and services</span>
+                      <Badge bg="secondary">Active</Badge>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {user?.role === 'it_support' && (
+            <div className="widget">
+              <div className="widget-header">
+                <h3>IT Support Work Center</h3>
+              </div>
+              <div className="widget-content">
+                <div className="work-section">
+                  <h4>Technical Support & System Management</h4>
+                  <div className="work-items">
+                    <div className="work-item">
+                      <span>Monitor system performance and uptime</span>
+                      <Badge bg="success">Online</Badge>
+                    </div>
+                    <div className="work-item">
+                      <span>Handle technical support requests</span>
+                      <Badge bg="info">Available</Badge>
+                    </div>
+                    <div className="work-item">
+                      <span>Manage system configurations and updates</span>
+                      <Badge bg="primary">Ready</Badge>
+                    </div>
+                    <div className="work-item">
+                      <span>Respond to system alerts and notifications</span>
+                      <Badge bg="warning">{unreadCount} alerts</Badge>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {user?.role === 'hr_staff' && (
+            <div className="widget">
+              <div className="widget-header">
+                <h3>HR Staff Work Center</h3>
+              </div>
+              <div className="widget-content">
+                <div className="work-section">
+                  <h4>Human Resources Management</h4>
+                  <div className="work-items">
+                    <div className="work-item">
+                      <span>Manage student employment records</span>
+                      <Badge bg="info">{students.length} records</Badge>
+                    </div>
+                    <div className="work-item">
+                      <span>Handle HR-related notifications</span>
+                      <Badge bg="primary">{unreadCount} pending</Badge>
+                    </div>
+                    <div className="work-item">
+                      <span>Process employment verification requests</span>
+                      <Badge bg="success">Available</Badge>
+                    </div>
+                    <div className="work-item">
+                      <span>Maintain staff and student databases</span>
+                      <Badge bg="secondary">Active</Badge>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {['librarian', 'security', 'maintenance'].includes(user?.role) && (
+            <div className="widget">
+              <div className="widget-header">
+                <h3>{getRoleName(user?.role)} Work Center</h3>
+              </div>
+              <div className="widget-content">
+                <div className="work-section">
+                  <h4>Department Notifications & Tasks</h4>
+                  <div className="work-items">
+                    <div className="work-item">
+                      <span>Monitor department-specific notifications</span>
+                      <Badge bg="primary">{unreadCount} unread</Badge>
+                    </div>
+                    <div className="work-item">
+                      <span>Handle {user?.role === 'librarian' ? 'library' : user?.role === 'security' ? 'security' : 'maintenance'} related tasks</span>
+                      <Badge bg="info">Available</Badge>
+                    </div>
+                    <div className="work-item">
+                      <span>Respond to service requests in your domain</span>
+                      <Badge bg="success">Ready</Badge>
+                    </div>
+                    <div className="work-item">
+                      <span>Coordinate with other departments as needed</span>
+                      <Badge bg="secondary">Active</Badge>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
           <div className="widget">
             <div className="widget-header">
               <h3>Recent Activity</h3>
@@ -320,7 +606,7 @@ export default function AdminDashboard() {
                 </div>
               </div>
               
-              {pendingRequests > 0 && (
+              {pendingRequests > 0 && userPermissions.includes('requests') && (
                 <div className="activity-item">
                   <div className="activity-icon warning">
                     <FaExclamationTriangle />
@@ -332,7 +618,7 @@ export default function AdminDashboard() {
                 </div>
               )}
               
-              {pendingPayments > 0 && (
+              {pendingPayments > 0 && userPermissions.includes('payments') && (
                 <div className="activity-item">
                   <div className="activity-icon info">
                     <FaCreditCard />
@@ -372,28 +658,6 @@ export default function AdminDashboard() {
               </div>
            </div>
          </div>
-          {userPermissions.includes('students') && (
-            <Link to="/student-profiles" className="hex-nav-item" style={{'--position': '2'}}>
-              <div className="hex-content">
-                <div className="hex-icon">
-                  <FaUserGraduate size={20} />
-                </div>
-                <span className="hex-label">Students</span>
-                <div className="hex-count">{students.length}</div>
-              </div>
-            </Link>
-          )}
-          
-          <Link to="/notifications" className="hex-nav-item" style={{'--position': '3'}}>
-            <div className="hex-content">
-              <div className="hex-icon">
-                <FaBell size={20} />
-              </div>
-              <span className="hex-label">Alerts</span>
-              <div className="hex-count">{unreadCount}</div>
-              {unreadCount > 0 && <div className="urgent-indicator"></div>}
-            </div>
-          </Link>
         </div>
       </div>
 
@@ -492,44 +756,6 @@ export default function AdminDashboard() {
                 <div className="pulse-ring pulse-ring-3"></div>
               </div>
             </div>
-          </div>
-        </div>
-      </div>
-
-      {/* System Status Terminal */}
-      <div className="status-terminal">
-        <div className="terminal-header">
-          <div className="terminal-controls">
-            <div className="control-dot red"></div>
-            <div className="control-dot yellow"></div>
-            <div className="control-dot green"></div>
-          </div>
-          <span className="terminal-title">SYSTEM STATUS</span>
-        </div>
-        <div className="terminal-body">
-          <div className="terminal-line">
-            <span className="prompt">$</span>
-            <span className="command">system.status --check</span>
-          </div>
-          <div className="terminal-line success">
-            <span className="status-icon">✓</span>
-            <span>All services operational</span>
-          </div>
-          {pendingRequests > 0 && (
-            <div className="terminal-line warning">
-              <span className="status-icon">⚠</span>
-              <span>{pendingRequests} requests require attention</span>
-            </div>
-          )}
-          {pendingPayments > 0 && (
-            <div className="terminal-line info">
-              <span className="status-icon">ℹ</span>
-              <span>{pendingPayments} payments pending verification</span>
-            </div>
-          )}
-          <div className="terminal-line">
-            <span className="prompt">$</span>
-            <span className="cursor">_</span>
           </div>
         </div>
       </div>
@@ -706,6 +932,9 @@ export default function AdminDashboard() {
           margin-left: 280px;
           padding: 2rem;
           background: #f8f9fa;
+          min-height: 100vh;
+          position: relative;
+          z-index: 1;
         }
         
         .content-header {
@@ -852,6 +1081,99 @@ export default function AdminDashboard() {
           font-size: 0.9rem;
         }
         
+        /* Work Section Styles */
+        .work-section {
+          margin-bottom: 1rem;
+        }
+        
+        .work-section h4 {
+          color: #2c3e50;
+          font-size: 1rem;
+          font-weight: 600;
+          margin-bottom: 1rem;
+          padding-bottom: 0.5rem;
+          border-bottom: 2px solid #e9ecef;
+        }
+        
+        .work-items {
+          display: flex;
+          flex-direction: column;
+          gap: 0.75rem;
+        }
+        
+        .work-item {
+          display: flex;
+          justify-content: between;
+          align-items: center;
+          padding: 0.75rem;
+          background: #f8f9fa;
+          border-radius: 8px;
+          border-left: 4px solid #3498db;
+          transition: all 0.2s ease;
+        }
+        
+        .work-item:hover {
+          background: #e9ecef;
+          transform: translateX(2px);
+        }
+        
+        .work-item span {
+          flex: 1;
+          color: #2c3e50;
+          font-size: 0.9rem;
+          font-weight: 500;
+        }
+        
+        .work-item .badge {
+          margin-left: 1rem;
+          font-size: 0.75rem;
+        }
+        
+        /* Role-specific work item colors */
+        .widget:has(.work-section) .work-item {
+          border-left-color: #3498db;
+        }
+        
+        /* SuperAdmin - Blue */
+        .widget:has(h3:contains("SuperAdmin")) .work-item {
+          border-left-color: #2980b9;
+        }
+        
+        /* Admin - Green */
+        .widget:has(h3:contains("Admin Work")) .work-item {
+          border-left-color: #27ae60;
+        }
+        
+        /* Registrar - Purple */
+        .widget:has(h3:contains("Registrar")) .work-item {
+          border-left-color: #9b59b6;
+        }
+        
+        /* Finance - Orange */
+        .widget:has(h3:contains("Finance")) .work-item {
+          border-left-color: #f39c12;
+        }
+        
+        /* Department Head - Red */
+        .widget:has(h3:contains("Department")) .work-item {
+          border-left-color: #e74c3c;
+        }
+        
+        /* Student Affairs - Teal */
+        .widget:has(h3:contains("Student Affairs")) .work-item {
+          border-left-color: #1abc9c;
+        }
+        
+        /* IT Support - Dark Blue */
+        .widget:has(h3:contains("IT Support")) .work-item {
+          border-left-color: #34495e;
+        }
+        
+        /* HR Staff - Pink */
+        .widget:has(h3:contains("HR Staff")) .work-item {
+          border-left-color: #e91e63;
+        }
+        
         .quick-stat {
           display: flex;
           justify-content: space-between;
@@ -914,336 +1236,23 @@ export default function AdminDashboard() {
           .dashboard-widgets {
             grid-template-columns: 1fr;
           }
-        }
-        
-        /* Animated Particles */
-        .particles-container {
-          position: absolute;
-          top: 0;
-          left: 0;
-          width: 100%;
-          height: 100%;
-          pointer-events: none;
-        }
-        
-        .particle {
-          position: absolute;
-          width: var(--size);
-          height: var(--size);
-          background: #00ffff;
-          border-radius: 50%;
-          animation: float var(--duration) ease-in-out infinite var(--delay);
-          box-shadow: 0 0 10px #00ffff;
-        }
-        
-        @keyframes float {
-          0%, 100% { 
-            transform: translateY(100vh) translateX(0px) scale(0);
-            opacity: 0;
-          }
-          10% {
-            opacity: 1;
-            transform: translateY(90vh) translateX(10px) scale(1);
-          }
-          90% {
-            opacity: 1;
-            transform: translateY(10vh) translateX(-10px) scale(1);
-          }
-          100% {
-            opacity: 0;
-            transform: translateY(0vh) translateX(0px) scale(0);
+          
+          .panel-grid {
+            grid-template-columns: 1fr;
           }
         }
         
-        .particle:nth-child(odd) {
-          left: 20%;
-          animation-direction: reverse;
-        }
+
         
-        .particle:nth-child(even) {
-          right: 20%;
-        }
+
         
-        /* 3D Holographic Header */
-        .holo-header {
-          position: absolute;
-          top: 2rem;
-          left: 50%;
-          transform: translateX(-50%);
-          z-index: 100;
-        }
-        
-        .holo-content {
-          display: flex;
-          align-items: center;
-          gap: 2rem;
-          background: rgba(0, 255, 255, 0.05);
-          backdrop-filter: blur(20px);
-          border: 1px solid rgba(0, 255, 255, 0.3);
-          border-radius: 20px;
-          padding: 2rem;
-          box-shadow: 
-            0 0 50px rgba(0, 255, 255, 0.2),
-            inset 0 0 50px rgba(0, 255, 255, 0.05);
-        }
-        
-        .user-avatar-3d {
-          position: relative;
-          width: 100px;
-          height: 100px;
-        }
-        
-        .avatar-ring {
-          position: absolute;
-          top: 0;
-          left: 0;
-          width: 100%;
-          height: 100%;
-          border: 2px solid #00ffff;
-          border-radius: 50%;
-          animation: rotate3d 10s linear infinite;
-        }
-        
-        .avatar-core {
-          position: absolute;
-          top: 50%;
-          left: 50%;
-          transform: translate(-50%, -50%);
-          width: 70px;
-          height: 70px;
-          background: linear-gradient(45deg, #00ffff, #ff00ff);
-          border-radius: 50%;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          color: white;
-          box-shadow: 0 0 30px rgba(0, 255, 255, 0.5);
-        }
-        
-        .avatar-glow {
-          position: absolute;
-          top: -10px;
-          left: -10px;
-          width: 120px;
-          height: 120px;
-          background: radial-gradient(circle, rgba(0, 255, 255, 0.3) 0%, transparent 70%);
-          border-radius: 50%;
-          animation: pulse3d 3s ease-in-out infinite;
-        }
-        
-        @keyframes rotate3d {
-          0% { transform: rotateY(0deg) rotateX(0deg); }
-          25% { transform: rotateY(90deg) rotateX(15deg); }
-          50% { transform: rotateY(180deg) rotateX(0deg); }
-          75% { transform: rotateY(270deg) rotateX(-15deg); }
-          100% { transform: rotateY(360deg) rotateX(0deg); }
-        }
-        
-        @keyframes pulse3d {
-          0%, 100% { transform: scale(1); opacity: 0.7; }
-          50% { transform: scale(1.2); opacity: 0.3; }
-        }
-        
-        .user-details {
-          color: #00ffff;
-        }
-        
-        .glitch-text {
-          font-size: 2.5rem;
-          font-weight: bold;
-          position: relative;
-          color: #00ffff;
-          text-shadow: 0 0 10px #00ffff;
-          animation: glitch 2s infinite;
-        }
-        
-        .glitch-text::before,
-        .glitch-text::after {
-          content: attr(data-text);
-          position: absolute;
-          top: 0;
-          left: 0;
-          width: 100%;
-          height: 100%;
-        }
-        
-        .glitch-text::before {
-          animation: glitch-1 0.5s infinite;
-          color: #ff00ff;
-          z-index: -1;
-        }
-        
-        .glitch-text::after {
-          animation: glitch-2 0.5s infinite;
-          color: #ffff00;
-          z-index: -2;
-        }
-        
-        @keyframes glitch {
-          0%, 100% { transform: translate(0); }
-          20% { transform: translate(-2px, 2px); }
-          40% { transform: translate(-2px, -2px); }
-          60% { transform: translate(2px, 2px); }
-          80% { transform: translate(2px, -2px); }
-        }
-        
-        @keyframes glitch-1 {
-          0%, 100% { transform: translate(0); }
-          10% { transform: translate(-2px, -2px); }
-          20% { transform: translate(2px, 2px); }
-        }
-        
-        @keyframes glitch-2 {
-          0%, 100% { transform: translate(0); }
-          30% { transform: translate(2px, -2px); }
-          60% { transform: translate(-2px, 2px); }
-        }
-        
-        .role-badge {
-          background: linear-gradient(45deg, #ff00ff, #00ffff);
-          padding: 0.5rem 1rem;
-          border-radius: 20px;
-          margin: 1rem 0;
-          text-align: center;
-          font-weight: bold;
-          text-transform: uppercase;
-          letter-spacing: 1px;
-        }
-        
-        .status-indicator {
-          display: flex;
-          align-items: center;
-          gap: 0.5rem;
-          font-size: 0.9rem;
-        }
-        
-        .pulse-dot {
-          width: 10px;
-          height: 10px;
-          background: #00ff00;
-          border-radius: 50%;
-          animation: pulse 2s infinite;
-          box-shadow: 0 0 10px #00ff00;
-        }
-        
-        @keyframes pulse {
-          0%, 100% { transform: scale(1); opacity: 1; }
-          50% { transform: scale(1.5); opacity: 0.5; }
-        }
-        
-        /* Interactive Navigation Hexagon */
-        .nav-hexagon {
-          position: absolute;
-          top: 50%;
-          left: 50%;
-          transform: translate(-50%, -50%);
-          z-index: 50;
-        }
-        
-        .hexagon-container {
-          position: relative;
-          width: 300px;
-          height: 300px;
-        }
-        
-        .hex-nav-item {
-          position: absolute;
-          width: 100px;
-          height: 100px;
-          background: rgba(0, 255, 255, 0.1);
-          backdrop-filter: blur(15px);
-          border: 2px solid rgba(0, 255, 255, 0.3);
-          clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          text-decoration: none;
-          color: #00ffff;
-          transition: all 0.3s ease;
-          animation: hexFloat 4s ease-in-out infinite;
-        }
-        
-        .hex-nav-item:nth-child(1) { 
-          top: 0; 
-          left: 50%; 
-          transform: translateX(-50%);
-          animation-delay: 0s;
-        }
-        .hex-nav-item:nth-child(2) { 
-          top: 25%; 
-          right: 0;
-          animation-delay: 0.5s;
-        }
-        .hex-nav-item:nth-child(3) { 
-          bottom: 25%; 
-          right: 0;
-          animation-delay: 1s;
-        }
-        .hex-nav-item:nth-child(4) { 
-          bottom: 0; 
-          left: 50%; 
-          transform: translateX(-50%);
-          animation-delay: 1.5s;
-        }
-        
-        @keyframes hexFloat {
-          0%, 100% { transform: translateX(-50%) translateY(0px) scale(1); }
-          50% { transform: translateX(-50%) translateY(-10px) scale(1.05); }
-        }
-        
-        .hex-nav-item:hover {
-          background: rgba(0, 255, 255, 0.2);
-          border-color: rgba(0, 255, 255, 0.8);
-          box-shadow: 0 0 30px rgba(0, 255, 255, 0.5);
-          transform: translateX(-50%) scale(1.1);
-        }
-        
-        .hex-content {
-          text-align: center;
-          position: relative;
-        }
-        
-        .hex-icon {
-          margin-bottom: 0.5rem;
-        }
-        
-        .hex-label {
-          display: block;
-          font-size: 0.8rem;
-          font-weight: bold;
-          margin-bottom: 0.25rem;
-        }
-        
-        .hex-count {
-          font-size: 1.2rem;
-          font-weight: bold;
-          color: #ffff00;
-        }
-        
-        .urgent-indicator {
-          position: absolute;
-          top: -5px;
-          right: -5px;
-          width: 15px;
-          height: 15px;
-          background: #ff0000;
-          border-radius: 50%;
-          animation: urgentBlink 1s infinite;
-          box-shadow: 0 0 10px #ff0000;
-        }
-        
-        @keyframes urgentBlink {
-          0%, 100% { opacity: 1; }
-          50% { opacity: 0.3; }
-        }
+
         
         /* Holographic Data Panels */
         .data-panels {
-          position: absolute;
-          top: 200px;
-          left: 2rem;
-          right: 2rem;
-          bottom: 150px;
+          position: relative;
+          margin-top: 2rem;
+          margin-bottom: 2rem;
         }
         
         .panel-grid {
@@ -1254,33 +1263,57 @@ export default function AdminDashboard() {
         }
         
         .data-panel {
-          background: rgba(0, 255, 255, 0.05);
+          background: rgba(255, 255, 255, 0.95);
           backdrop-filter: blur(20px);
-          border: 1px solid rgba(0, 255, 255, 0.3);
+          border: 2px solid #3498db;
           border-radius: 15px;
           padding: 1.5rem;
           position: relative;
           overflow: hidden;
-          animation: panelGlow 3s ease-in-out infinite;
+          box-shadow: 0 8px 32px rgba(52, 152, 219, 0.2);
+          transition: transform 0.3s ease, box-shadow 0.3s ease;
         }
         
-        @keyframes panelGlow {
-          0%, 100% { box-shadow: 0 0 20px rgba(0, 255, 255, 0.1); }
-          50% { box-shadow: 0 0 40px rgba(0, 255, 255, 0.2); }
+        .data-panel:hover {
+          transform: translateY(-5px);
+          box-shadow: 0 12px 40px rgba(52, 152, 219, 0.3);
         }
+        
+        .data-panel.students-panel {
+          border-color: #3498db;
+          box-shadow: 0 8px 32px rgba(52, 152, 219, 0.2);
+        }
+        
+        .data-panel.requests-panel {
+          border-color: #9b59b6;
+          box-shadow: 0 8px 32px rgba(155, 89, 182, 0.2);
+        }
+        
+        .data-panel.payments-panel {
+          border-color: #27ae60;
+          box-shadow: 0 8px 32px rgba(39, 174, 96, 0.2);
+        }
+        
+        .data-panel.notifications-panel {
+          border-color: #f39c12;
+          box-shadow: 0 8px 32px rgba(243, 156, 18, 0.2);
+        }
+        
+
         
         .panel-header {
           display: flex;
           align-items: center;
           gap: 1rem;
           margin-bottom: 1.5rem;
-          color: #00ffff;
+          color: #2c3e50;
         }
         
         .panel-icon {
           padding: 0.5rem;
-          background: rgba(0, 255, 255, 0.2);
+          background: #3498db;
           border-radius: 10px;
+          color: white;
         }
         
         .panel-header h3 {
@@ -1288,6 +1321,8 @@ export default function AdminDashboard() {
           font-size: 1.2rem;
           text-transform: uppercase;
           letter-spacing: 1px;
+          color: #2c3e50;
+          font-weight: 600;
         }
         
         .metric-display {
@@ -1298,22 +1333,37 @@ export default function AdminDashboard() {
         .metric-number {
           font-size: 3rem;
           font-weight: bold;
-          color: #ffff00;
-          text-shadow: 0 0 20px #ffff00;
-          animation: numberPulse 2s ease-in-out infinite;
+          color: #e74c3c;
+          text-shadow: 0 2px 4px rgba(231, 76, 60, 0.3);
+          margin-bottom: 0.5rem;
         }
         
-        @keyframes numberPulse {
-          0%, 100% { transform: scale(1); }
-          50% { transform: scale(1.05); }
+        .students-panel .metric-number {
+          color: #3498db;
+          text-shadow: 0 2px 4px rgba(52, 152, 219, 0.3);
+        }
+        
+        .requests-panel .metric-number {
+          color: #9b59b6;
+          text-shadow: 0 2px 4px rgba(155, 89, 182, 0.3);
+        }
+        
+        .payments-panel .metric-number {
+          color: #27ae60;
+          text-shadow: 0 2px 4px rgba(39, 174, 96, 0.3);
+        }
+        
+        .notifications-panel .metric-number {
+          color: #f39c12;
+          text-shadow: 0 2px 4px rgba(243, 156, 18, 0.3);
         }
         
         .metric-label {
-          color: #00ffff;
-          font-size: 0.9rem;
+          color: #34495e;
+          font-size: 1rem;
           text-transform: uppercase;
           letter-spacing: 1px;
-          margin-top: 0.5rem;
+          font-weight: 600;
         }
         
         /* Hologram Chart */
@@ -1332,10 +1382,10 @@ export default function AdminDashboard() {
         
         .chart-bar {
           width: 20px;
-          background: linear-gradient(to top, #00ffff, #ff00ff);
+          background: linear-gradient(to top, #3498db, #2980b9);
           border-radius: 2px;
           animation: barGrow 2s ease-out;
-          box-shadow: 0 0 10px rgba(0, 255, 255, 0.5);
+          box-shadow: 0 2px 8px rgba(52, 152, 219, 0.3);
         }
         
         @keyframes barGrow {
@@ -1362,10 +1412,10 @@ export default function AdminDashboard() {
           height: 100%;
           border-radius: 50%;
           background: conic-gradient(
-            #00ffff 0deg,
-            #00ffff var(--progress, 0%),
-            rgba(0, 255, 255, 0.2) var(--progress, 0%),
-            rgba(0, 255, 255, 0.2) 360deg
+            #27ae60 0deg,
+            #27ae60 var(--progress, 0%),
+            rgba(39, 174, 96, 0.2) var(--progress, 0%),
+            rgba(39, 174, 96, 0.2) 360deg
           );
           display: flex;
           align-items: center;
@@ -1382,23 +1432,25 @@ export default function AdminDashboard() {
         .ring-center {
           width: 70px;
           height: 70px;
-          background: rgba(0, 0, 0, 0.8);
+          background: rgba(255, 255, 255, 0.95);
           border-radius: 50%;
           display: flex;
           flex-direction: column;
           align-items: center;
           justify-content: center;
-          color: #ffff00;
+          color: #e74c3c;
           font-weight: bold;
+          border: 2px solid #27ae60;
         }
         
         .ring-center span {
           font-size: 1.5rem;
+          color: #e74c3c;
         }
         
         .ring-center small {
           font-size: 0.7rem;
-          color: #00ffff;
+          color: #7f8c8d;
         }
         
         /* Wave Animation */
@@ -1414,7 +1466,7 @@ export default function AdminDashboard() {
           left: 0;
           width: 100%;
           height: 100%;
-          background: linear-gradient(to top, rgba(0, 255, 255, 0.3), transparent);
+          background: linear-gradient(to top, rgba(52, 152, 219, 0.3), transparent);
           border-radius: 50%;
           animation: wave 3s ease-in-out infinite;
         }
@@ -1440,14 +1492,14 @@ export default function AdminDashboard() {
         .pulse-center {
           width: 20px;
           height: 20px;
-          background: #00ffff;
+          background: #f39c12;
           border-radius: 50%;
-          box-shadow: 0 0 20px #00ffff;
+          box-shadow: 0 0 20px rgba(243, 156, 18, 0.5);
         }
         
         .pulse-ring {
           position: absolute;
-          border: 2px solid rgba(0, 255, 255, 0.3);
+          border: 2px solid rgba(243, 156, 18, 0.4);
           border-radius: 50%;
           animation: pulseRing 2s ease-out infinite;
         }
@@ -1479,145 +1531,8 @@ export default function AdminDashboard() {
           }
         }
         
-        /* System Status Terminal */
-        .status-terminal {
-          position: absolute;
-          bottom: 2rem;
-          left: 2rem;
-          width: 400px;
-          background: rgba(0, 0, 0, 0.9);
-          border: 1px solid #00ffff;
-          border-radius: 10px;
-          font-family: 'Courier New', monospace;
-          box-shadow: 0 0 30px rgba(0, 255, 255, 0.3);
-        }
-        
-        .terminal-header {
-          background: rgba(0, 255, 255, 0.1);
-          padding: 0.5rem 1rem;
-          border-bottom: 1px solid #00ffff;
-          display: flex;
-          align-items: center;
-          gap: 1rem;
-        }
-        
-        .terminal-controls {
-          display: flex;
-          gap: 0.5rem;
-        }
-        
-        .control-dot {
-          width: 12px;
-          height: 12px;
-          border-radius: 50%;
-        }
-        
-        .control-dot.red { background: #ff0000; }
-        .control-dot.yellow { background: #ffff00; }
-        .control-dot.green { background: #00ff00; }
-        
-        .terminal-title {
-          color: #00ffff;
-          font-weight: bold;
-          font-size: 0.9rem;
-        }
-        
-        .terminal-body {
-          padding: 1rem;
-          color: #00ffff;
-          font-size: 0.9rem;
-          line-height: 1.5;
-        }
-        
-        .terminal-line {
-          margin-bottom: 0.5rem;
-          display: flex;
-          align-items: center;
-          gap: 0.5rem;
-        }
-        
-        .prompt {
-          color: #ffff00;
-          font-weight: bold;
-        }
-        
-        .command {
-          color: #ffffff;
-        }
-        
-        .status-icon {
-          font-weight: bold;
-        }
-        
-        .terminal-line.success .status-icon {
-          color: #00ff00;
-        }
-        
-        .terminal-line.warning .status-icon {
-          color: #ffff00;
-        }
-        
-        .terminal-line.info .status-icon {
-          color: #00ffff;
-        }
-        
-        .cursor {
-          animation: blink 1s infinite;
-          color: #00ffff;
-        }
-        
-        @keyframes blink {
-          0%, 50% { opacity: 1; }
-          51%, 100% { opacity: 0; }
-        }
-        
-        /* Responsive Design */
-        @media (max-width: 768px) {
-          .futuristic-dashboard {
-            padding: 1rem;
-          }
-          
-          .holo-content {
-            flex-direction: column;
-            text-align: center;
-            gap: 1rem;
-          }
-          
-          .glitch-text {
-            font-size: 1.8rem;
-          }
-          
-          .hexagon-container {
-            width: 200px;
-            height: 200px;
-          }
-          
-          .hex-nav-item {
-            width: 70px;
-            height: 70px;
-          }
-          
-          .data-panels {
-            position: relative;
-            top: auto;
-            left: auto;
-            right: auto;
-            bottom: auto;
-            margin-top: 2rem;
-          }
-          
-          .panel-grid {
-            grid-template-columns: 1fr;
-          }
-          
-          .status-terminal {
-            position: relative;
-            bottom: auto;
-            left: auto;
-            width: 100%;
-            margin-top: 2rem;
-          }
-        }
+
+
       `}</style>
     </div>
   );

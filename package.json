@@ -4,10 +4,8 @@
   "description": "A comprehensive student service management system for De Montfort University",
   "type": "module",
   "scripts": {
-    "setup": "node setup.js",
     "dev": "concurrently \"cd backend && npm run dev\" \"cd frontend && npm run dev\"",
-    "install:all": "npm install && cd backend && npm install && cd ../frontend && npm install",
-    "test": "cd backend && npm test && cd ../frontend && npm test",
+    "install:all": "cd backend && npm install && cd ../frontend && npm install",
     "build": "cd frontend && npm run build",
     "start": "cd backend && npm start"
   },

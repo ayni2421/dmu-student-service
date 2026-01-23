@@ -195,7 +195,7 @@ export default function StudentProfilesPage() {
       <div className="container mt-5">
         <div className="alert alert-danger d-flex justify-content-between align-items-center">
           <span>{error}</span>
-          <Button variant="outline-light" size="sm" onClick={fetchStudents}>
+          <Button variant="outline-light" onClick={fetchStudents}>
             Retry
           </Button>
         </div>
@@ -257,10 +257,10 @@ export default function StudentProfilesPage() {
                       <td>{student.StudentProfile?.Department?.name || "—"}</td>
                       <td>{student.StudentProfile?.enrollment_year || "—"}</td>
                       <td className="text-end">
-                        <Button variant="outline-info" size="sm" className="me-2" onClick={() => openEditModal(student)}>
+                        <Button variant="outline-info" className="me-2" onClick={() => openEditModal(student)}>
                           <FaEdit /> Edit
                         </Button>
-                        <Button variant="danger" size="sm" onClick={() => handleDelete(student.id)}>
+                        <Button variant="danger" onClick={() => handleDelete(student.id)}>
                           <FaTrash /> Delete
                         </Button>
                       </td>

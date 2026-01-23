@@ -3,8 +3,7 @@ import campusBackground from "../assets/campus.jpg";
 import mensDormitory from "../assets/mens-dormitory.jpg";
 import scienceComplex from "../assets/science-complex.jpg";
 import studentCenter from "../assets/student-center.jpg";
-import imageeImage from "../assets/imagee.png";
-import imageImage from "../assets/image.png";
+
 import logoImage from "../assets/logo.png";
 
 import CountUp from "react-countup";
@@ -168,7 +167,7 @@ export default function LandingPage() {
               onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}
               >
                 <img 
-                  src={imageImage} 
+                  src={studentCenter} 
                   alt="DMU Campus Life" 
                   style={{
                     width: '100%',
@@ -193,7 +192,7 @@ export default function LandingPage() {
               onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}
               >
                 <img 
-                  src={imageeImage} 
+                  src={mensDormitory} 
                   alt="DMU Student Life" 
                   style={{
                     width: '100%',

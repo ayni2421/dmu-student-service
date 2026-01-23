@@ -723,12 +723,27 @@ footer p, footer .text-muted { color: #f5efd9 !important; opacity: 0.89; }
 /* Buttons */
 .btn, .btn-lg, .btn-primary, .btn-outline-primary, .btn-outline-light, .btn-light {
   border-radius: var(--btn-radius);
-  font-size: 1.08rem;
-  padding: 0.55rem 2rem;
+  font-size: 1rem;
+  padding: 0.65rem 1.5rem;
   font-weight: 600;
   transition: background 0.25s, color 0.2s, box-shadow 0.25s;
   box-shadow: 0 4px 16px 0 rgba(30, 64, 175, 0.07);
+  min-width: 80px;
+  text-align: center;
 }
+
+.btn-sm {
+  font-size: 0.9rem;
+  padding: 0.5rem 1rem;
+  min-width: 70px;
+}
+
+.btn-lg {
+  font-size: 1.1rem;
+  padding: 0.75rem 2rem;
+  min-width: 120px;
+}
+
 .btn-primary, .btn-outline-primary {
   background: linear-gradient(93deg, var(--secondary-blue-light), var(--secondary-blue));
   color: var(--text-light)!important;
@@ -737,6 +752,37 @@ footer p, footer .text-muted { color: #f5efd9 !important; opacity: 0.89; }
 .btn-primary:hover, .btn-outline-primary:hover {
   background: linear-gradient(262deg, var(--accent-gold-light) 12%, var(--accent-gold));
   color: var(--text-dark)!important;
+  transform: translateY(-1px);
+}
+
+.btn-danger {
+  background: linear-gradient(93deg, #e74c3c, #c0392b);
+  border: none;
+  color: white;
+}
+.btn-danger:hover {
+  background: linear-gradient(93deg, #c0392b, #a93226);
+  transform: translateY(-1px);
+}
+
+.btn-success {
+  background: linear-gradient(93deg, #27ae60, #229954);
+  border: none;
+  color: white;
+}
+.btn-success:hover {
+  background: linear-gradient(93deg, #229954, #1e8449);
+  transform: translateY(-1px);
+}
+
+.btn-outline-info, .btn-info {
+  background: linear-gradient(93deg, #3498db, #2980b9);
+  border: none;
+  color: white;
+}
+.btn-outline-info:hover, .btn-info:hover {
+  background: linear-gradient(93deg, #2980b9, #21618c);
+  transform: translateY(-1px);
 }
 
 /* Inputs & Forms */

@@ -5,7 +5,7 @@ import { adminMiddleware } from "../middleware/adminMiddleware.js";
 import Payment from "../models/Payment.js";
 import Request from "../models/Request.js";
 import User from "../models/User.js";
-import { uploadPaymentProof } from "../middleware/paymentUpload.js";
+import { uploadPaymentProof } from "../middleware/fileUpload.js";
 import { validate } from "../middleware/validate.js";
 
 const router = express.Router();

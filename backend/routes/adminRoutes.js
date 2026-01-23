@@ -1,6 +1,6 @@
 import express from "express";
 import { body } from "express-validator";
-import { authMiddleware, canManageRequests, canApprovePayments, canManageUsers } from "../middleware/authMiddleware.js";
+import { authMiddleware, canManageRequests, canApprovePayments, canManageUsers, canManageStudents, roleGuard } from "../middleware/authMiddleware.js";
 import { adminMiddleware } from "../middleware/adminMiddleware.js";
 import StudentProfile from "../models/StudentProfile.js";
 import User from "../models/User.js";
@@ -16,21 +16,17 @@ import {
   createStudentAdmin,
   getAllRequests,
   getAllPayments,
+  verifyPayment,
+  generatePickupId,
 } from "../controllers/adminController.js";
 
 const router = express.Router();
 
-router.use(authMiddleware);
-router.use(adminMiddleware); // ✅ only admin users
+router.use(authMiddleware); // Authentication required for all admin routes
+// Note: Each route has its own specific permission guards
 
-// Get all students (admin, registrar only)
-router.get("/students", (req, res, next) => {
-  const allowedRoles = ['admin', 'registrar'];
-  if (!allowedRoles.includes(req.user.role)) {
-    return res.status(403).json({ message: "Access denied - insufficient permissions" });
-  }
-  next();
-}, async (req, res) => {
+// Get all students (admin, registrar, student_affairs, hr_staff)
+router.get("/students", canManageStudents, async (req, res) => {
   const students = await User.findAll({
     where: { role: "student" },
     include: [{ model: StudentProfile, include: [Department] }],
@@ -97,14 +93,8 @@ router.get("/requests/:id", canManageRequests, async (req, res) => {
   }
 });
 
-// Get all payments (finance_officer, admin only)
-router.get("/payments", (req, res, next) => {
-  const allowedRoles = ['admin', 'finance_officer'];
-  if (!allowedRoles.includes(req.user.role)) {
-    return res.status(403).json({ message: "Access denied - finance permissions required" });
-  }
-  next();
-}, getAllPayments);
+// Get all payments (finance_officer, admin, superadmin only)
+router.get("/payments", canApprovePayments, getAllPayments);
 
 // Delete a student user
 router.delete("/students/:id", deleteUser);
@@ -154,14 +144,124 @@ router.put(
 );
 
 // Get departments (admin only)
-router.get("/departments", (req, res, next) => {
-  if (req.user.role !== 'admin') {
-    return res.status(403).json({ message: "Access denied - admin only" });
-  }
-  next();
-}, async (req, res) => {
+router.get("/departments", roleGuard('superadmin', 'admin'), async (req, res) => {
   const departments = await Department.findAll({ order: [["name", "ASC"]] });
   res.json(departments);
+});
+
+// Add department (admin only)
+router.post("/departments", 
+  [
+    body("name").isString().isLength({ min: 1 }).withMessage("Department name is required"),
+  ],
+  validate,
+  (req, res, next) => {
+    if (req.user.role !== 'admin') {
+      return res.status(403).json({ message: "Access denied - admin only" });
+    }
+    next();
+  },
+  async (req, res) => {
+    try {
+      const { name } = req.body;
+      const department = await Department.create({ name });
+      res.status(201).json(department);
+    } catch (error) {
+      console.error("Error creating department:", error);
+      res.status(500).json({ message: "Failed to create department" });
+    }
+  }
+);
+
+// Update department (admin only)
+router.put("/departments/:id", 
+  [
+    body("name").isString().isLength({ min: 1 }).withMessage("Department name is required"),
+  ],
+  validate,
+  (req, res, next) => {
+    if (req.user.role !== 'admin') {
+      return res.status(403).json({ message: "Access denied - admin only" });
+    }
+    next();
+  },
+  async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { name } = req.body;
+      
+      const department = await Department.findByPk(id);
+      if (!department) {
+        return res.status(404).json({ message: "Department not found" });
+      }
+      
+      await department.update({ name });
+      res.json(department);
+    } catch (error) {
+      console.error("Error updating department:", error);
+      res.status(500).json({ message: "Failed to update department" });
+    }
+  }
+);
+
+// Delete department (admin only)
+router.delete("/departments/:id", 
+  (req, res, next) => {
+    if (req.user.role !== 'admin') {
+      return res.status(403).json({ message: "Access denied - admin only" });
+    }
+    next();
+  },
+  async (req, res) => {
+    try {
+      const { id } = req.params;
+      
+      const department = await Department.findByPk(id);
+      if (!department) {
+        return res.status(404).json({ message: "Department not found" });
+      }
+      
+      await department.destroy();
+      res.json({ message: "Department deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting department:", error);
+      res.status(500).json({ message: "Failed to delete department" });
+    }
+  }
+);
+
+// Finance Officer Payment Verification
+router.put("/requests/:requestId/verify-payment", 
+  canApprovePayments,
+  [
+    body("paymentVerified").isBoolean().withMessage("paymentVerified must be a boolean"),
+    body("verificationNotes").optional().isString().withMessage("verificationNotes must be a string"),
+  ],
+  validate,
+  verifyPayment
+);
+
+// Generate Pickup ID
+router.post("/requests/:requestId/generate-pickup-id", canManageRequests, generatePickupId);
+
+// Workflow Management
+router.post("/requests/:requestId/advance-workflow", 
+  canManageRequests,
+  [
+    body("notes").optional().isString().withMessage("notes must be a string"),
+  ],
+  validate,
+  async (req, res, next) => {
+    // Import here to avoid circular dependency
+    const { advanceWorkflow } = await import("../controllers/adminController.js");
+    advanceWorkflow(req, res, next);
+  }
+);
+
+router.get("/requests/:requestId/workflow-status", canManageRequests, async (req, res, next) => {
+  // Import here to avoid circular dependency
+  const { getWorkflowStatus } = await import("../controllers/adminController.js");
+  getWorkflowStatus(req, res, next);
 });
 
 export default router;

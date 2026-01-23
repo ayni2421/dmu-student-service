@@ -10,6 +10,7 @@ export default function ProtectedRoute({ children, adminOnly = false, staffOnly 
 
   // Define staff roles
   const staffRoles = [
+    'superadmin',
     'admin', 
     'registrar', 
     'finance_officer', 
@@ -23,7 +24,7 @@ export default function ProtectedRoute({ children, adminOnly = false, staffOnly 
   ];
 
   // Check permissions
-  if (adminOnly && user.role !== "admin") {
+  if (adminOnly && !['superadmin', 'admin'].includes(user.role)) {
     return <Navigate to="/dashboard" replace />;
   }
   

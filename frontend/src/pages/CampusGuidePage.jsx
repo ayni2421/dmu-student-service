@@ -631,7 +631,7 @@ export default function CampusGuidePage() {
                   </div>
                   <div className="mt-3">
                     <a
-                      className="btn btn-outline-primary btn-sm"
+                      className="btn btn-outline-primary"
                       href={data.contacts.main.website}
                       target="_blank"
                       rel="noreferrer"

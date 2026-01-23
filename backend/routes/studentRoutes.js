@@ -13,7 +13,7 @@ import Department from "../models/Department.js";
 import StudentProfile from "../models/StudentProfile.js";
 import { validate } from "../middleware/validate.js";
 import { broadcastNotificationToAdmins } from "../services/notificationService.js";
-import { uploadMultiple } from "../middleware/upload.js";
+import { uploadMultiple } from "../middleware/fileUpload.js";
 import WorkflowEngine from "../services/workflowService.js";
 
 const router = express.Router();

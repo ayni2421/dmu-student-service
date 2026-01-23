@@ -64,8 +64,8 @@ export default function Navbar() {
                 </>
               )}
 
-              {/* Admin links */}
-              {user.role === "admin" && (
+              {/* Admin and Superadmin links */}
+              {(user.role === "admin" || user.role === "superadmin") && (
                 <>
                   {location.pathname !== '/' && (
                     <Link className="btn btn-outline-light me-2" to="/">Home</Link>

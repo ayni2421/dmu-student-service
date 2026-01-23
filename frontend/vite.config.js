@@ -10,9 +10,4 @@ export default defineConfig({
     port: 5175,
     strictPort: false, // Try next port if this one is in use
   },
-  test: {
-    globals: true,
-    environment: 'jsdom',
-    setupFiles: './src/setupTests.js',
-  },
 });

@@ -25,16 +25,13 @@ import requestRoutes from "./routes/requestRoutes.js";
 import studentRoutes from "./routes/studentRoutes.js";
 import adminRoutes from "./routes/adminRoutes.js";
 import paymentRoutes from "./routes/paymentRoutes.js";
-import departmentRoutes from "./routes/departmentRoutes.js";
-import labRoutes from "./routes/labRoutes.js";
 import registrarRoutes from "./routes/registrarRoutes.js";
-import buildingRoutes from "./routes/buildingRoutes.js";
+import departmentRoutes from "./routes/departmentRoutes.js";
 import campusInfoRoutes from "./routes/campusInfoRoutes.js";
 
 // Import models
 import Notification from "./models/Notification.js";
 import Department from "./models/Department.js";
-import Lab from "./models/Lab.js";
 import Registrar from "./models/Registrar.js";
 
 // Middleware
@@ -110,10 +107,8 @@ app.use("/api/notifications", notificationRoutes);
 app.use("/api/request-types", requestTypeRoutes);
 app.use("/api/requests", requestRoutes);
 app.use("/api/student", studentRoutes);
-app.use("/api/departments", departmentRoutes);
-app.use("/api/labs", labRoutes);
 app.use("/api/registrars", registrarRoutes);
-app.use("/api/buildings", buildingRoutes);
+app.use("/api/departments", departmentRoutes);
 app.use("/api/campus-info", campusInfoRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/payments", paymentRoutes);
@@ -142,16 +137,6 @@ app.use(errorHandler);
         { name: "Accounting and Finance", yearsOfStudy: 3 },
       ]);
       console.log("✅ Default departments added");
-    }
-
-    const labCount = await Lab.count();
-    if (labCount === 0) {
-      await Lab.bulkCreate([
-        { name: "Computer Science Lab", description: "Equipped with modern computers and software for programming and research.", imageUrl: "https://via.placeholder.com/300x200?text=Computer+Lab" },
-        { name: "Physics Lab", description: "Facilities for experimental physics, including optics and mechanics.", imageUrl: "https://via.placeholder.com/300x200?text=Physics+Lab" },
-        { name: "Chemistry Lab", description: "State-of-the-art equipment for chemical analysis and synthesis.", imageUrl: "https://via.placeholder.com/300x200?text=Chemistry+Lab" },
-      ]);
-      console.log("✅ Default labs added");
     }
 
     const registrarCount = await Registrar.count();

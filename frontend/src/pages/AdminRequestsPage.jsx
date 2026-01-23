@@ -166,9 +166,12 @@ export default function AdminRequestsPage() {
     payment_required: false,
     fee_amount: "",
     payment_instructions: "",
+    verificationNotes: "",
   });
   const [saving, setSaving] = useState(false);
   const [modalError, setModalError] = useState("");
+  const [workflowStatus, setWorkflowStatus] = useState(null);
+  const [advancingWorkflow, setAdvancingWorkflow] = useState(false);
 
   useEffect(() => {
     fetchRequests();
@@ -215,6 +218,13 @@ export default function AdminRequestsPage() {
       payment_instructions: request.payment_instructions || "",
     });
     setShowModal(true);
+    
+    // Fetch workflow status if request has workflow
+    if (request.workflow_roles && request.workflow_roles.length > 0) {
+      fetchWorkflowStatus(request.id);
+    } else {
+      setWorkflowStatus(null);
+    }
   };
 
   const closeModal = () => {
@@ -222,6 +232,8 @@ export default function AdminRequestsPage() {
     setSelectedRequest(null);
     setSaving(false);
     setModalError("");
+    setWorkflowStatus(null);
+    setAdvancingWorkflow(false);
   };
 
   const handleChange = (field, value) => {
@@ -231,6 +243,89 @@ export default function AdminRequestsPage() {
   const handleAssignToMe = () => {
     if (user?.id) {
       setFormValues((prev) => ({ ...prev, assigned_to: user.id }));
+    }
+  };
+
+  // Fetch workflow status
+  const fetchWorkflowStatus = async (requestId) => {
+    try {
+      const response = await API.get(`/admin/requests/${requestId}/workflow-status`);
+      setWorkflowStatus(response.data);
+    } catch (error) {
+      console.error("Failed to fetch workflow status:", error);
+      setWorkflowStatus(null);
+    }
+  };
+
+  // Advance workflow to next role
+  const handleAdvanceWorkflow = async () => {
+    if (!selectedRequest) return;
+    
+    setAdvancingWorkflow(true);
+    setModalError("");
+    
+    try {
+      const response = await API.post(`/admin/requests/${selectedRequest.id}/advance-workflow`);
+      
+      if (response.data.success) {
+        // Update the request in the list
+        setRequests(requests.map(req => 
+          req.id === selectedRequest.id 
+            ? { ...req, ...response.data.request }
+            : req
+        ));
+        
+        // Refresh workflow status
+        await fetchWorkflowStatus(selectedRequest.id);
+        
+        // Refresh requests list
+        fetchRequests();
+        
+        alert(`Workflow advanced successfully! ${response.data.completed ? 'Workflow completed.' : `Next role: ${response.data.nextRole}`}`);
+      }
+    } catch (err) {
+      console.error("Workflow advancement error:", err);
+      setModalError(err.response?.data?.message || "Failed to advance workflow");
+    } finally {
+      setAdvancingWorkflow(false);
+    }
+  };
+
+  // Finance Officer Payment Verification Handler
+  const handlePaymentVerification = async (paymentVerified) => {
+    if (!selectedRequest) return;
+    
+    setSaving(true);
+    setModalError("");
+    
+    try {
+      const response = await API.put(`/admin/requests/${selectedRequest.id}/verify-payment`, {
+        paymentVerified,
+        verificationNotes: formValues.verificationNotes
+      });
+
+      if (response.data.success) {
+        // Update the request in the list
+        setRequests(requests.map(req => 
+          req.id === selectedRequest.id 
+            ? { ...req, payment_status: paymentVerified ? 'verified' : 'failed', pickup_id: response.data.pickupId }
+            : req
+        ));
+        
+        // Close modal and refresh
+        closeModal();
+        fetchRequests();
+        
+        alert(paymentVerified 
+          ? `Payment verified successfully! Pickup ID: ${response.data.pickupId}` 
+          : 'Payment verification failed'
+        );
+      }
+    } catch (err) {
+      console.error("Payment verification error:", err);
+      setModalError(err.response?.data?.message || "Failed to verify payment");
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -350,7 +445,7 @@ export default function AdminRequestsPage() {
       <div className="container mt-5">
         <div className="alert alert-danger d-flex justify-content-between align-items-center">
           <span>{error}</span>
-          <Button variant="outline-light" size="sm" onClick={fetchRequests}>
+          <Button variant="outline-light" onClick={fetchRequests}>
             Retry
           </Button>
         </div>
@@ -449,6 +544,7 @@ export default function AdminRequestsPage() {
                   <th>Type &amp; Department</th>
                   <th>Priority</th>
                   <th>Status</th>
+                  <th>Workflow</th>
                   <th>Assigned</th>
                   <th>Payment</th>
                   <th>Created</th>
@@ -459,7 +555,7 @@ export default function AdminRequestsPage() {
               <tbody>
                 {filteredRequests.length === 0 ? (
                   <tr>
-                    <td colSpan={8} className="text-center py-4 text-muted">
+                    <td colSpan={10} className="text-center py-4 text-muted">
                       No requests match your filters.
                     </td>
                   </tr>
@@ -488,6 +584,27 @@ export default function AdminRequestsPage() {
                         </td>
                         <td>
                           <Badge bg={statusVariant(req.status)}>{formatStatusLabel(req.status || "pending")}</Badge>
+                        </td>
+                        <td>
+                          {req.workflow_roles && req.workflow_roles.length > 0 ? (
+                            <div className="small">
+                              <div className="text-muted">
+                                Step {(req.current_workflow_step || 0) + 1} of {req.workflow_roles.length}
+                              </div>
+                              <div className="progress" style={{ height: '4px' }}>
+                                <div 
+                                  className="progress-bar bg-info" 
+                                  style={{ width: `${(((req.current_workflow_step || 0) + 1) / req.workflow_roles.length) * 100}%` }}
+                                ></div>
+                              </div>
+                              <div className="text-primary small mt-1">
+                                {req.workflow_completed ? "✅ Complete" : 
+                                 req.workflow_roles[req.current_workflow_step || 0]?.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}
+                              </div>
+                            </div>
+                          ) : (
+                            <span className="text-muted small">Single Role</span>
+                          )}
                         </td>
                         <td>
                           {req.assigned_to ? (
@@ -543,9 +660,9 @@ export default function AdminRequestsPage() {
                           )}
                         </td>
                         <td className="text-end">
-                          <Button variant="outline-primary" size="sm" onClick={() => openModal(req)}>
-                            Manage
-                          </Button>
+                        <Button variant="outline-primary" onClick={() => openModal(req)}>
+                          {user?.role === 'superadmin' ? 'Manage/Share' : 'Manage'}
+                        </Button>
                         </td>
                       </tr>
                     );
@@ -559,7 +676,9 @@ export default function AdminRequestsPage() {
 
       <Modal show={showModal} onHide={closeModal} centered dialogClassName="modal-dialog-scrollable shadow-lg">
         <Modal.Header closeButton className="bg-primary text-white">
-          <Modal.Title>Update Request</Modal.Title>
+          <Modal.Title>
+            {user?.role === 'superadmin' ? 'Manage Request & Work Sharing' : 'Update Request'}
+          </Modal.Title>
         </Modal.Header>
         <Modal.Body>
           {selectedRequest && (
@@ -676,12 +795,111 @@ export default function AdminRequestsPage() {
                   </Card.Body>
                 </Card>
               )}
+
+              {/* Multi-Role Workflow Status */}
+              {workflowStatus && workflowStatus.hasWorkflow && (
+                <Card className="bg-info bg-opacity-10 border-info shadow-sm mb-3">
+                  <Card.Header className="bg-info text-white">
+                    <h6 className="mb-0">🔄 Multi-Role Workflow Progress</h6>
+                  </Card.Header>
+                  <Card.Body>
+                    <div className="mb-3">
+                      <div className="d-flex justify-content-between align-items-center mb-2">
+                        <span className="fw-semibold">Progress:</span>
+                        <span className="text-muted">
+                          Step {workflowStatus.currentStep + 1} of {workflowStatus.roles.length}
+                        </span>
+                      </div>
+                      <div className="progress mb-2">
+                        <div 
+                          className="progress-bar bg-info" 
+                          style={{ width: `${((workflowStatus.currentStep + 1) / workflowStatus.roles.length) * 100}%` }}
+                        ></div>
+                      </div>
+                    </div>
+
+                    <div className="mb-3">
+                      <strong>Workflow Roles:</strong>
+                      <div className="d-flex flex-wrap gap-2 mt-2">
+                        {workflowStatus.roles.map((role, index) => (
+                          <Badge 
+                            key={index}
+                            bg={
+                              index < workflowStatus.currentStep ? "success" : 
+                              index === workflowStatus.currentStep ? "primary" : 
+                              "secondary"
+                            }
+                            className="d-flex align-items-center gap-1"
+                          >
+                            {index < workflowStatus.currentStep && "✓ "}
+                            {index === workflowStatus.currentStep && "👤 "}
+                            {role.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}
+                          </Badge>
+                        ))}
+                      </div>
+                    </div>
+
+                    {workflowStatus.currentRole && (
+                      <div className="mb-3">
+                        <strong>Current Role:</strong> 
+                        <Badge bg="primary" className="ms-2">
+                          {workflowStatus.currentRole.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}
+                        </Badge>
+                      </div>
+                    )}
+
+                    {workflowStatus.nextRole && (
+                      <div className="mb-3">
+                        <strong>Next Role:</strong> 
+                        <Badge bg="secondary" className="ms-2">
+                          {workflowStatus.nextRole.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}
+                        </Badge>
+                      </div>
+                    )}
+
+                    {workflowStatus.history && workflowStatus.history.length > 0 && (
+                      <div className="mb-3">
+                        <strong>Workflow History:</strong>
+                        <div className="mt-2">
+                          {workflowStatus.history.map((entry, index) => (
+                            <div key={index} className="small text-muted mb-1">
+                              ✓ {entry.role.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())} 
+                              completed on {new Date(entry.completedAt).toLocaleDateString()}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {!workflowStatus.completed && workflowStatus.currentRole && (
+                      <div className="d-flex gap-2">
+                        <Button 
+                          variant="success" 
+                          size="sm"
+                          onClick={handleAdvanceWorkflow}
+                          disabled={advancingWorkflow}
+                        >
+                          {advancingWorkflow ? "Advancing..." : "✅ Complete & Advance to Next Role"}
+                        </Button>
+                      </div>
+                    )}
+
+                    {workflowStatus.completed && (
+                      <Alert variant="success" className="mb-0">
+                        <strong>🎉 Workflow Completed!</strong> All roles have processed this request.
+                      </Alert>
+                    )}
+                  </Card.Body>
+                </Card>
+              )}
               <Form onSubmit={handleSubmit}>
                 {modalError && (
                   <Alert variant="danger">
                     {modalError}
                   </Alert>
                 )}
+                
+                {/* Superadmin gets full access with work sharing, others get standard access */}
                 <Form.Group className="mb-3">
                   <Form.Label>Status</Form.Label>
                   <Form.Select
@@ -698,12 +916,14 @@ export default function AdminRequestsPage() {
                 </Form.Group>
 
                 <Form.Group className="mb-3">
-                  <Form.Label>Assign to (user id)</Form.Label>
+                  <Form.Label>
+                    {user?.role === 'superadmin' ? 'Work Distribution & Assignment' : 'Assign to (user id)'}
+                  </Form.Label>
                   <InputGroup className="shadow-sm">
                     <Form.Control
                       value={formValues.assigned_to ?? ""}
                       onChange={(e) => handleChange("assigned_to", e.target.value)}
-                      placeholder="Enter user ID or leave blank"
+                      placeholder={user?.role === 'superadmin' ? "Enter user ID for work sharing" : "Enter user ID or leave blank"}
                     />
                     <Button variant="outline-secondary" onClick={handleAssignToMe}>
                       <FaUserCheck className="me-1" />
@@ -711,25 +931,75 @@ export default function AdminRequestsPage() {
                     </Button>
                   </InputGroup>
                   <Form.Text className="text-muted">
-                    You can assign the request to another admin by entering their user ID.
+                    {user?.role === 'superadmin' 
+                      ? "As superadmin, you can distribute work to any staff member or handle it yourself."
+                      : "You can assign the request to another staff member by entering their user ID."
+                    }
                   </Form.Text>
                 </Form.Group>
 
+                {/* Notes section - different labels based on role */}
                 <Form.Group className="mb-3">
-                  <Form.Label>Notes</Form.Label>
+                  <Form.Label>
+                    {user?.role === 'superadmin' ? 'Work Instructions & Notes' : 'Notes'}
+                  </Form.Label>
                   <Form.Control
                     as="textarea"
                     rows={4}
                     value={formValues.notes}
                     onChange={(e) => handleChange("notes", e.target.value)}
-                    placeholder="Add context or next steps..."
+                    placeholder={
+                      user?.role === 'superadmin' ? "Add work distribution instructions or processing notes..." :
+                      "Add context or next steps..."
+                    }
                     className="shadow-sm"
                   />
                 </Form.Group>
 
+                {/* Payment management - all staff can manage payments */}
                 <hr className="my-4" />
                 <h6 className="mb-3">💳 Payment Information</h6>
                 
+                {/* Finance Officer Payment Verification Section */}
+                {user?.role === 'finance_officer' && selectedRequest?.payment_required && selectedRequest?.payment_status === 'pending' && (
+                  <div className="mb-4 p-3 border rounded bg-light">
+                    <h6 className="text-primary mb-3">🏦 Finance Officer Payment Verification</h6>
+                    <div className="mb-3">
+                      <strong>Payment Amount:</strong> {selectedRequest.fee_amount} ETB
+                    </div>
+                    <div className="mb-3">
+                      <strong>Student:</strong> {selectedRequest.User?.name}
+                    </div>
+                    <div className="d-flex gap-2 mb-3">
+                      <button
+                        type="button"
+                        className="btn btn-success"
+                        onClick={() => handlePaymentVerification(true)}
+                      >
+                        ✅ Verify Payment
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-danger"
+                        onClick={() => handlePaymentVerification(false)}
+                      >
+                        ❌ Reject Payment
+                      </button>
+                    </div>
+                    <Form.Group>
+                      <Form.Label>Verification Notes</Form.Label>
+                      <Form.Control
+                        as="textarea"
+                        rows={2}
+                        placeholder="Add verification notes (optional)..."
+                        value={formValues.verificationNotes || ''}
+                        onChange={(e) => handleChange("verificationNotes", e.target.value)}
+                      />
+                    </Form.Group>
+                  </div>
+                )}
+
+                {/* Regular Payment Management for other roles */}
                 <Form.Group className="mb-3">
                   <Form.Check
                     type="checkbox"

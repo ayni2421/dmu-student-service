@@ -20,10 +20,10 @@ import RequestForm from "./components/RequestForm";
 import UserProfilePage from "./pages/UserProfilePage";
 import StudentProfilePage from "./pages/StudentProfilePage";
 import StudentProfilesPage from "./pages/StudentProfilesPage";
-import DepartmentsPage from "./pages/DepartmentsPage";
+
 import NotificationsPage from "./pages/NotificationsPage";
 import CampusGuidePage from "./pages/CampusGuidePage";
-import RegistrarDashboard from "./pages/RegistrarDashboard";
+
 
 import "bootstrap/dist/css/bootstrap.min.css";
 import "./index.css";
@@ -118,11 +118,8 @@ function AppRoutes() {
           <StudentProfilesPage />
         </ProtectedRoute>
       } />
-      <Route path="/departments" element={
-        <ProtectedRoute adminOnly={true}>
-          <DepartmentsPage />
-        </ProtectedRoute>
-      } />
+
+
       <Route path="/notifications" element={
         <ProtectedRoute staffOnly={true}>
           <NotificationsPage />

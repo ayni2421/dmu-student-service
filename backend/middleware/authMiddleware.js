@@ -62,16 +62,21 @@ export const adminOnly = (req, res, next) => {
 };
 
 // Permission-based guards for specific actions
-export const canManageUsers = roleGuard('admin', 'hr_staff');
-export const canManageRequests = roleGuard('admin', 'registrar', 'department_head', 'student_affairs');
-export const canApprovePayments = roleGuard('admin', 'finance_officer');
-export const canManageLibrary = roleGuard('admin', 'librarian');
-export const canManageIT = roleGuard('admin', 'it_support');
-export const canManageFacilities = roleGuard('admin', 'maintenance');
-export const canViewSecurity = roleGuard('admin', 'security');
-export const canManageAcademics = roleGuard('admin', 'registrar', 'department_head');
-export const canManageStudentAffairs = roleGuard('admin', 'student_affairs');
-export const canViewFinancialReports = roleGuard('admin', 'finance_officer');
-export const canManageDepartments = roleGuard('admin', 'department_head', 'registrar');
+export const canManageUsers = roleGuard('superadmin', 'admin', 'hr_staff');
+export const canManageRequests = roleGuard('superadmin', 'admin', 'registrar', 'department_head', 'student_affairs');
+export const canAssignRequests = roleGuard('superadmin', 'admin'); // Assignment capabilities
+export const canProcessRequests = roleGuard('superadmin', 'admin', 'registrar', 'department_head', 'student_affairs'); // Can actually process requests
+export const canApprovePayments = roleGuard('superadmin', 'admin', 'finance_officer');
+export const canManageLibrary = roleGuard('superadmin', 'admin', 'librarian');
+export const canManageIT = roleGuard('superadmin', 'admin', 'it_support');
+export const canManageFacilities = roleGuard('superadmin', 'admin', 'maintenance');
+export const canViewSecurity = roleGuard('superadmin', 'admin', 'security');
+export const canManageAcademics = roleGuard('superadmin', 'admin', 'registrar', 'department_head');
+export const canManageStudentAffairs = roleGuard('superadmin', 'admin', 'student_affairs');
+export const canViewFinancialReports = roleGuard('superadmin', 'admin', 'finance_officer');
+export const canManageDepartments = roleGuard('superadmin', 'admin', 'department_head', 'registrar');
+export const canManageStudents = roleGuard('superadmin', 'admin', 'registrar', 'student_affairs', 'hr_staff');
+export const canAccessSystem = roleGuard('superadmin', 'admin', 'it_support');
+export const canShareWork = roleGuard('superadmin'); // Only superadmin can distribute work
 
 export const decodeToken = (token) => jwt.verify(token, process.env.JWT_SECRET);

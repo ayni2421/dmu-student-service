@@ -89,7 +89,7 @@ export default function NotificationDropdown() {
             <h6 className="mb-0 fw-bold">Notifications</h6>
             {unreadCount > 0 && (
               <button
-                className="btn btn-sm btn-link text-decoration-none p-0"
+                className="btn btn-link text-decoration-none p-0"
                 onClick={markAllAsRead}
                 title="Mark all as read"
               >
@@ -121,7 +121,22 @@ export default function NotificationDropdown() {
             >
               <div className="d-flex justify-content-between align-items-start mb-1">
                 <strong className="small">{n.title || "Notification"}</strong>
-                <small className="text-muted">{formatDate(n.createdAt)}</small>
+                <div className="d-flex align-items-center gap-2">
+                  <small className="text-muted">{formatDate(n.createdAt)}</small>
+                  {!n.read && (
+                    <button
+                      className="btn btn-sm btn-outline-primary"
+                      style={{ fontSize: '0.7rem', padding: '0.1rem 0.3rem' }}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        markAsRead(n.id);
+                      }}
+                      title="Mark as read"
+                    >
+                      ✓
+                    </button>
+                  )}
+                </div>
               </div>
               <p className="mb-1 small text-muted">{n.message}</p>
               {n.link && (
@@ -143,7 +158,7 @@ export default function NotificationDropdown() {
           <div className="dropdown-footer text-center py-2 border-top">
             <Link 
               to="/notifications" 
-              className="btn btn-sm btn-link text-decoration-none"
+              className="btn btn-link text-decoration-none"
               onClick={() => setOpen(false)}
             >
               View All Notifications

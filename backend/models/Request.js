@@ -54,6 +54,11 @@ const Request = sequelize.define("Request", {
     // Options: not_required, pending, paid, verified, failed
   },
   payment_instructions: { type: DataTypes.TEXT, allowNull: true },
+  pickup_id: { type: DataTypes.STRING, allowNull: true, unique: true }, // Generated pickup ID for completed requests
+  workflow_roles: { type: DataTypes.JSON, allowNull: true, defaultValue: [] }, // Array of roles in workflow sequence
+  current_workflow_step: { type: DataTypes.INTEGER, allowNull: true, defaultValue: 0 }, // Current step in workflow
+  workflow_history: { type: DataTypes.JSON, allowNull: true, defaultValue: [] }, // History of workflow steps
+  workflow_completed: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false }, // Whether workflow is complete
 }, {
   tableName: "Requests",
   timestamps: true,
