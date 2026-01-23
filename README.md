@@ -5,8 +5,8 @@ A comprehensive digital service platform for Debre Markos University with multi-
 ## 🚀 Quick Start
 
 ```bash
-git clone https://github.com/your-username/dmu-service-hub.git
-cd dmu-service-hub
+git clone https://github.com/ayni2421/dmu-student-service.git
+cd dmu-student-service
 
 # Backend
 cd backend && npm install && npm start
