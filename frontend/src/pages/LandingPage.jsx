@@ -84,17 +84,19 @@ export default function LandingPage() {
               
               <h1 className="display-4 mb-3">🚀 Transform Your Student Experience</h1>
               <p className="lead mb-4">Welcome to the future of university services! Get transcripts, certificates, and academic documents instantly. No queues, no hassle, just results.</p>
-              <div className="hero-buttons d-flex flex-column flex-sm-row justify-content-center gap-4">
-                <Link to="/login" className="btn btn-hero-amazing btn-lg d-flex align-items-center justify-content-center gap-2">
-                  <span className="btn-icon">⚡</span> 
-                  <span className="btn-text">Launch Dashboard</span>
-                  <FaArrowRight className="btn-arrow" />
-                </Link>
-                <Link to="/register" className="btn btn-hero-spectacular btn-lg d-flex align-items-center justify-content-center gap-2">
-                  <span className="btn-icon">🎯</span> 
-                  <span className="btn-text">Start Your Journey</span>
-                  <FaArrowRight className="btn-arrow" />
-                </Link>
+              <div className="hero-buttons-container">
+                <div className="hero-buttons-wrapper">
+                  <Link to="/login" className="btn btn-hero-amazing d-flex align-items-center justify-content-center gap-3">
+                    <span className="btn-icon">⚡</span> 
+                    <span className="btn-text">Launch Dashboard</span>
+                    <FaArrowRight className="btn-arrow" />
+                  </Link>
+                  <Link to="/register" className="btn btn-hero-spectacular d-flex align-items-center justify-content-center gap-3">
+                    <span className="btn-icon">🎯</span> 
+                    <span className="btn-text">Start Your Journey</span>
+                    <FaArrowRight className="btn-arrow" />
+                  </Link>
+                </div>
               </div>
             </Col>
           </Row>
