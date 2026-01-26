@@ -29,25 +29,22 @@ export const register = async (req, res) => {
     const user = await User.create({ name, email, password: hashed, role: "student" });
     console.log("User created successfully:", { id: user.id, email: user.email, role: user.role });
 
-    // issue email verification token
-    try {
-      const verifyToken = crypto.randomBytes(32).toString("hex");
-      const expires = new Date(Date.now() + 1000 * 60 * 60 * 24); // 24 hours
-      await EmailVerificationToken.create({ user_id: user.id, token: verifyToken, expires_at: expires });
-      const verifyUrl = `${process.env.CLIENT_ORIGIN || "http://localhost:5173"}/verify-email?token=${verifyToken}`;
-
-      // Try to send email, but don't fail registration if email fails
+    // Send email verification asynchronously (don't wait for it)
+    setImmediate(async () => {
       try {
-        await sendEmail(email, "Verify your email", `Click to verify your email: ${verifyUrl}`);
-        console.log("Verification email sent to:", email);
-      } catch (emailError) {
-        console.warn("Email sending failed, but registration successful:", emailError.message);
-        // Continue with registration even if email fails
+        const verifyToken = crypto.randomBytes(32).toString("hex");
+        const expires = new Date(Date.now() + 1000 * 60 * 60 * 24); // 24 hours
+        await EmailVerificationToken.create({ user_id: user.id, token: verifyToken, expires_at: expires });
+        const verifyUrl = `${process.env.CLIENT_ORIGIN || "http://localhost:5173"}/verify-email?token=${verifyToken}`;
+
+        // Send email in background - don't block registration
+        sendEmail(email, "Verify your email", `Click to verify your email: ${verifyUrl}`)
+          .then(() => console.log("Verification email sent to:", email))
+          .catch(err => console.warn("Email sending failed:", err.message));
+      } catch (tokenError) {
+        console.error("Background email verification failed:", tokenError);
       }
-    } catch (tokenError) {
-      console.error("Token creation failed:", tokenError);
-      // For now, continue without email verification
-    }
+    });
 
     res.status(201).json({ message: "User registered successfully", user });
   } catch (err) {
