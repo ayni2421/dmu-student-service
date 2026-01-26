@@ -85,49 +85,18 @@ export default function LandingPage() {
               <h1 className="display-4 mb-3">🚀 Transform Your Student Experience</h1>
               <p className="lead mb-4">Welcome to the future of university services! Get transcripts, certificates, and academic documents instantly. No queues, no hassle, just results.</p>
               <div className="hero-cta-section">
-                <div className="cta-buttons-mega">
-                  <Link to="/login" className="mega-btn mega-btn-primary">
-                    <div className="mega-btn-content">
-                      <div className="mega-btn-icon">🚀</div>
-                      <div className="mega-btn-text">
-                        <span className="mega-btn-title">LAUNCH DASHBOARD</span>
-                        <span className="mega-btn-subtitle">Access your student portal instantly</span>
-                      </div>
-                      <div className="mega-btn-arrow">
-                        <FaArrowRight />
-                      </div>
-                    </div>
-                    <div className="mega-btn-glow"></div>
+                <div className="cta-buttons-small">
+                  <Link to="/login" className="small-btn small-btn-primary">
+                    <span className="small-btn-icon">🚀</span>
+                    <span className="small-btn-text">Login</span>
+                    <FaArrowRight className="small-btn-arrow" />
                   </Link>
                   
-                  <Link to="/register" className="mega-btn mega-btn-secondary">
-                    <div className="mega-btn-content">
-                      <div className="mega-btn-icon">✨</div>
-                      <div className="mega-btn-text">
-                        <span className="mega-btn-title">JOIN DMU FAMILY</span>
-                        <span className="mega-btn-subtitle">Create your account in 30 seconds</span>
-                      </div>
-                      <div className="mega-btn-arrow">
-                        <FaArrowRight />
-                      </div>
-                    </div>
-                    <div className="mega-btn-glow"></div>
+                  <Link to="/register" className="small-btn small-btn-secondary">
+                    <span className="small-btn-icon">✨</span>
+                    <span className="small-btn-text">Register</span>
+                    <FaArrowRight className="small-btn-arrow" />
                   </Link>
-                </div>
-                
-                <div className="cta-trust-indicators">
-                  <div className="trust-item">
-                    <span className="trust-icon">⚡</span>
-                    <span className="trust-text">Instant Access</span>
-                  </div>
-                  <div className="trust-item">
-                    <span className="trust-icon">🔒</span>
-                    <span className="trust-text">100% Secure</span>
-                  </div>
-                  <div className="trust-item">
-                    <span className="trust-icon">📱</span>
-                    <span className="trust-text">Mobile Ready</span>
-                  </div>
                 </div>
               </div>
             </Col>
