@@ -21,10 +21,24 @@ export default function Navbar() {
       <div className="container">
         <Link className="navbar-brand d-flex align-items-center" to="/">
           <img src={logo} alt="DMU Logo" className="dmu-logo me-2" />
-          DMU Service Hub
+          <span className="d-none d-sm-inline">DMU Service Hub</span>
+          <span className="d-inline d-sm-none">DMU</span>
         </Link>
 
-        <div className="d-flex align-items-center">
+        <button 
+          className="navbar-toggler" 
+          type="button" 
+          data-bs-toggle="collapse" 
+          data-bs-target="#navbarNav" 
+          aria-controls="navbarNav" 
+          aria-expanded="false" 
+          aria-label="Toggle navigation"
+        >
+          <span className="navbar-toggler-icon"></span>
+        </button>
+
+        <div className="collapse navbar-collapse" id="navbarNav">
+          <div className="navbar-nav ms-auto d-flex align-items-center flex-column flex-lg-row gap-2">
           {location.pathname !== "/campus-guide" && (
             <OverlayTrigger
               placement="bottom"
@@ -99,6 +113,7 @@ export default function Navbar() {
               </button>
             </>
           )}
+          </div>
         </div>
       </div>
     </nav>

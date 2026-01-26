@@ -84,11 +84,11 @@ export default function LandingPage() {
               
               <h1 className="display-4 mb-3">Welcome to DMU Online Service Center</h1>
               <p className="lead mb-4">Request services and track status—no lines, no paperwork.</p>
-              <div className="hero-buttons d-flex justify-content-center gap-3">
-                <Link to="/login" className="btn btn-light btn-lg d-flex align-items-center gap-2">
+              <div className="hero-buttons d-flex flex-column flex-sm-row justify-content-center gap-3">
+                <Link to="/login" className="btn btn-light btn-lg d-flex align-items-center justify-content-center gap-2">
                   Login <FaArrowRight />
                       </Link>
-                <Link to="/register" className="btn btn-outline-light btn-lg d-flex align-items-center gap-2">
+                <Link to="/register" className="btn btn-outline-light btn-lg d-flex align-items-center justify-content-center gap-2">
                   Register <FaArrowRight />
                 </Link>
               </div>
