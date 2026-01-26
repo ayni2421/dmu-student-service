@@ -82,14 +82,14 @@ export default function LandingPage() {
           <Row className="align-items-center">
             <Col md={8} className="mx-auto">
               
-              <h1 className="display-4 mb-3">Welcome to DMU Online Service Center</h1>
-              <p className="lead mb-4">Request services and track status—no lines, no paperwork.</p>
+              <h1 className="display-4 mb-3">🎓 Your Digital Campus Gateway</h1>
+              <p className="lead mb-4">Skip the queues, ditch the paperwork! Request transcripts, certificates, and services instantly from anywhere. Your academic journey, simplified.</p>
               <div className="hero-buttons d-flex flex-column flex-sm-row justify-content-center gap-3">
-                <Link to="/login" className="btn btn-light btn-lg d-flex align-items-center justify-content-center gap-2">
-                  Login <FaArrowRight />
-                      </Link>
-                <Link to="/register" className="btn btn-outline-light btn-lg d-flex align-items-center justify-content-center gap-2">
-                  Register <FaArrowRight />
+                <Link to="/login" className="btn btn-hero-primary btn-lg d-flex align-items-center justify-content-center gap-2">
+                  <span>🚀</span> Get Started <FaArrowRight />
+                </Link>
+                <Link to="/register" className="btn btn-hero-secondary btn-lg d-flex align-items-center justify-content-center gap-2">
+                  <span>✨</span> Join DMU <FaArrowRight />
                 </Link>
               </div>
             </Col>
