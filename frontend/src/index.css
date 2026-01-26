@@ -243,24 +243,100 @@ footer p, footer .text-muted { color: #f5efd9 !important; opacity: 0.89; }
   transition: all 0.3s ease;
 }
 
-/* Hero Button Styles - More Exciting! */
-.btn-hero-primary {
-  background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 50%, #ff3838 100%);
+/* AMAZING Hero Buttons - Next Level Design! */
+.btn-hero-amazing {
+  background: linear-gradient(45deg, #ff0844, #ffb199, #ff6b6b, #ff8e53);
+  background-size: 400% 400%;
   border: none;
   color: white !important;
-  font-weight: 700;
-  font-size: 1.1rem;
-  padding: 1rem 2.5rem;
-  border-radius: 50px;
-  box-shadow: 0 8px 25px rgba(255, 107, 107, 0.4);
-  transition: all 0.3s ease;
+  font-weight: 800;
+  font-size: 1.2rem;
+  padding: 1.2rem 3rem;
+  border-radius: 60px;
+  box-shadow: 
+    0 0 30px rgba(255, 8, 68, 0.4),
+    0 10px 40px rgba(255, 107, 107, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
   text-transform: uppercase;
-  letter-spacing: 0.5px;
+  letter-spacing: 1px;
   position: relative;
   overflow: hidden;
+  animation: gradientShift 3s ease infinite, buttonFloat 6s ease-in-out infinite;
+  transform-style: preserve-3d;
 }
 
-.btn-hero-primary::before {
+.btn-hero-amazing::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+  transition: left 0.6s;
+}
+
+.btn-hero-amazing::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  background: radial-gradient(circle, rgba(255,255,255,0.3) 0%, transparent 70%);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  transition: all 0.6s ease;
+}
+
+.btn-hero-amazing:hover {
+  transform: translateY(-8px) scale(1.08) rotateX(5deg);
+  box-shadow: 
+    0 0 50px rgba(255, 8, 68, 0.8),
+    0 20px 60px rgba(255, 107, 107, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  color: white !important;
+  animation-play-state: paused;
+}
+
+.btn-hero-amazing:hover::before {
+  left: 100%;
+}
+
+.btn-hero-amazing:hover::after {
+  width: 300px;
+  height: 300px;
+}
+
+.btn-hero-amazing:active {
+  transform: translateY(-4px) scale(1.05);
+}
+
+.btn-hero-spectacular {
+  background: linear-gradient(45deg, #667eea, #764ba2, #f093fb, #f5576c);
+  background-size: 400% 400%;
+  border: 3px solid transparent;
+  background-clip: padding-box;
+  color: white !important;
+  font-weight: 800;
+  font-size: 1.2rem;
+  padding: 1.2rem 3rem;
+  border-radius: 60px;
+  box-shadow: 
+    0 0 30px rgba(102, 126, 234, 0.4),
+    0 10px 40px rgba(118, 75, 162, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  position: relative;
+  overflow: hidden;
+  animation: gradientShift 3s ease infinite reverse, buttonFloat 6s ease-in-out infinite 1s;
+  transform-style: preserve-3d;
+}
+
+.btn-hero-spectacular::before {
   content: '';
   position: absolute;
   top: 0;
@@ -268,79 +344,121 @@ footer p, footer .text-muted { color: #f5efd9 !important; opacity: 0.89; }
   width: 100%;
   height: 100%;
   background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
-  transition: left 0.5s;
+  transition: left 0.6s;
 }
 
-.btn-hero-primary:hover::before {
-  left: 100%;
-}
-
-.btn-hero-primary:hover {
-  transform: translateY(-3px) scale(1.05);
-  box-shadow: 0 15px 35px rgba(255, 107, 107, 0.6);
-  background: linear-gradient(135deg, #ee5a24 0%, #ff6b6b 50%, #ff3838 100%);
-  color: white !important;
-}
-
-.btn-hero-secondary {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #5b73e8 100%);
-  border: 3px solid rgba(255, 255, 255, 0.3);
-  color: white !important;
-  font-weight: 700;
-  font-size: 1.1rem;
-  padding: 1rem 2.5rem;
-  border-radius: 50px;
-  box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
-  transition: all 0.3s ease;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  position: relative;
-  overflow: hidden;
-  backdrop-filter: blur(10px);
-}
-
-.btn-hero-secondary::before {
+.btn-hero-spectacular::after {
   content: '';
   position: absolute;
-  top: 0;
-  left: -100%;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
-  transition: left 0.5s;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  background: radial-gradient(circle, rgba(255,255,255,0.2) 0%, transparent 70%);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  transition: all 0.6s ease;
 }
 
-.btn-hero-secondary:hover::before {
+.btn-hero-spectacular:hover {
+  transform: translateY(-8px) scale(1.08) rotateX(-5deg);
+  box-shadow: 
+    0 0 50px rgba(102, 126, 234, 0.8),
+    0 20px 60px rgba(118, 75, 162, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  color: white !important;
+  animation-play-state: paused;
+}
+
+.btn-hero-spectacular:hover::before {
   left: 100%;
 }
 
-.btn-hero-secondary:hover {
-  transform: translateY(-3px) scale(1.05);
-  box-shadow: 0 15px 35px rgba(102, 126, 234, 0.6);
-  background: linear-gradient(135deg, #764ba2 0%, #667eea 50%, #5b73e8 100%);
-  border-color: rgba(255, 255, 255, 0.5);
-  color: white !important;
+.btn-hero-spectacular:hover::after {
+  width: 300px;
+  height: 300px;
 }
 
-/* Pulse animation for hero buttons */
-@keyframes pulse {
-  0% { box-shadow: 0 8px 25px rgba(255, 107, 107, 0.4); }
-  50% { box-shadow: 0 8px 25px rgba(255, 107, 107, 0.6); }
-  100% { box-shadow: 0 8px 25px rgba(255, 107, 107, 0.4); }
+.btn-hero-spectacular:active {
+  transform: translateY(-4px) scale(1.05);
 }
 
-.btn-hero-primary {
-  animation: pulse 2s infinite;
+/* Button element animations */
+.btn-icon {
+  font-size: 1.4rem;
+  animation: iconBounce 2s ease-in-out infinite;
 }
 
-@keyframes pulse-secondary {
-  0% { box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4); }
-  50% { box-shadow: 0 8px 25px rgba(102, 126, 234, 0.6); }
-  100% { box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4); }
+.btn-text {
+  font-weight: 800;
+  text-shadow: 0 2px 4px rgba(0,0,0,0.3);
 }
 
-.btn-hero-secondary {
-  animation: pulse-secondary 2s infinite 0.5s;
+.btn-arrow {
+  transition: transform 0.3s ease;
+  animation: arrowPulse 2s ease-in-out infinite;
+}
+
+.btn-hero-amazing:hover .btn-arrow,
+.btn-hero-spectacular:hover .btn-arrow {
+  transform: translateX(8px) scale(1.2);
+}
+
+.btn-hero-amazing:hover .btn-icon,
+.btn-hero-spectacular:hover .btn-icon {
+  animation-play-state: paused;
+  transform: scale(1.3) rotate(15deg);
+}
+
+/* Advanced Animations */
+@keyframes gradientShift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes buttonFloat {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  25% { transform: translateY(-3px) rotate(0.5deg); }
+  50% { transform: translateY(0px) rotate(0deg); }
+  75% { transform: translateY(-2px) rotate(-0.5deg); }
+}
+
+@keyframes iconBounce {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  25% { transform: scale(1.1) rotate(5deg); }
+  50% { transform: scale(1) rotate(0deg); }
+  75% { transform: scale(1.05) rotate(-3deg); }
+}
+
+@keyframes arrowPulse {
+  0%, 100% { transform: translateX(0px) scale(1); }
+  50% { transform: translateX(3px) scale(1.1); }
+}
+
+/* Particle effect on hover */
+.btn-hero-amazing:hover,
+.btn-hero-spectacular:hover {
+  position: relative;
+}
+
+.btn-hero-amazing:hover::before,
+.btn-hero-spectacular:hover::before {
+  animation: sparkle 0.6s ease-out;
+}
+
+@keyframes sparkle {
+  0% { 
+    left: -100%;
+    opacity: 0;
+  }
+  50% { 
+    opacity: 1;
+  }
+  100% { 
+    left: 100%;
+    opacity: 0;
+  }
 }
 
 @keyframes fadeSlideIn {
@@ -429,14 +547,18 @@ footer p, footer .text-muted { color: #f5efd9 !important; opacity: 0.89; }
   
   .hero-buttons {
     flex-direction: column !important;
-    gap: 0.75rem !important;
+    gap: 1rem !important;
   }
   
-  .hero-buttons .btn, .btn-hero-primary, .btn-hero-secondary {
+  .hero-buttons .btn, .btn-hero-amazing, .btn-hero-spectacular {
     width: 100% !important;
     margin: 0 !important;
-    font-size: 1rem !important;
-    padding: 0.875rem 1.5rem !important;
+    font-size: 1.1rem !important;
+    padding: 1rem 2rem !important;
+  }
+  
+  .btn-icon {
+    font-size: 1.2rem !important;
   }
   
   /* Cards and forms mobile */

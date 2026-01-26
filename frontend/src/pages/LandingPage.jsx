@@ -82,14 +82,18 @@ export default function LandingPage() {
           <Row className="align-items-center">
             <Col md={8} className="mx-auto">
               
-              <h1 className="display-4 mb-3">🎓 Your Digital Campus Gateway</h1>
-              <p className="lead mb-4">Skip the queues, ditch the paperwork! Request transcripts, certificates, and services instantly from anywhere. Your academic journey, simplified.</p>
-              <div className="hero-buttons d-flex flex-column flex-sm-row justify-content-center gap-3">
-                <Link to="/login" className="btn btn-hero-primary btn-lg d-flex align-items-center justify-content-center gap-2">
-                  <span>🚀</span> Get Started <FaArrowRight />
+              <h1 className="display-4 mb-3">🚀 Transform Your Student Experience</h1>
+              <p className="lead mb-4">Welcome to the future of university services! Get transcripts, certificates, and academic documents instantly. No queues, no hassle, just results.</p>
+              <div className="hero-buttons d-flex flex-column flex-sm-row justify-content-center gap-4">
+                <Link to="/login" className="btn btn-hero-amazing btn-lg d-flex align-items-center justify-content-center gap-2">
+                  <span className="btn-icon">⚡</span> 
+                  <span className="btn-text">Launch Dashboard</span>
+                  <FaArrowRight className="btn-arrow" />
                 </Link>
-                <Link to="/register" className="btn btn-hero-secondary btn-lg d-flex align-items-center justify-content-center gap-2">
-                  <span>✨</span> Join DMU <FaArrowRight />
+                <Link to="/register" className="btn btn-hero-spectacular btn-lg d-flex align-items-center justify-content-center gap-2">
+                  <span className="btn-icon">🎯</span> 
+                  <span className="btn-text">Start Your Journey</span>
+                  <FaArrowRight className="btn-arrow" />
                 </Link>
               </div>
             </Col>
