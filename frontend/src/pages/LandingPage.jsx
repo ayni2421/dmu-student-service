@@ -82,13 +82,6 @@ export default function LandingPage() {
           <Row className="align-items-center justify-content-center">
             <Col lg={8} className="text-center">
               <div className="hero-content">
-                <div className="hero-logo-section mb-4">
-                  <img 
-                    src={logoImage} 
-                    alt="University Logo" 
-                    className="hero-logo-main"
-                  />
-                </div>
                 <h1 className="display-4 mb-3">🎓 University Online Student Service Center</h1>
                 <p className="lead mb-4">Your digital hub for all student services. Request transcripts, certificates, and academic documents online. Track applications and manage your academic needs with ease.</p>
                 

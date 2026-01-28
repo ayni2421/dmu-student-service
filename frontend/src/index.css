@@ -218,41 +218,7 @@ footer p, footer .text-muted { color: #f5efd9 !important; opacity: 0.89; }
   z-index: 3;
 }
 
-/* Hero Logo Section */
-.hero-logo-section {
-  display: flex;
-  justify-content: center;
-  justify-content: flex-start;
-}
 
-.hero-logo-main {
-  width: 120px;
-  height: 120px;
-  border-radius: 20px;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.3);
-  transition: transform 0.3s ease;
-  animation: logoFloat 6s ease-in-out infinite;
-}
-
-.hero-logo-main:hover {
-  transform: scale(1.05);
-}
-
-
-
-/* Hero Animations */
-@keyframes gentleFloat {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-3px); }
-}
-
-/* Hero Animations */
-@keyframes logoFloat {
-  0%, 100% { transform: translateY(0px) rotate(0deg); }
-  25% { transform: translateY(-5px) rotate(1deg); }
-  50% { transform: translateY(0px) rotate(0deg); }
-  75% { transform: translateY(-3px) rotate(-1deg); }
-}
 
 .hero-logo {
   width: 150px;
