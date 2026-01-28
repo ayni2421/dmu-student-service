@@ -79,8 +79,8 @@ export default function LandingPage() {
         }}
       >
         <Container className="hero-container text-white">
-          <Row className="align-items-center">
-            <Col lg={6} className="text-lg-start text-center mb-4 mb-lg-0">
+          <Row className="align-items-center justify-content-center">
+            <Col lg={8} className="text-center">
               <div className="hero-content">
                 <div className="hero-logo-section mb-4">
                   <img 
@@ -105,34 +105,6 @@ export default function LandingPage() {
                       <span className="small-btn-text">Register</span>
                       <FaArrowRight className="small-btn-arrow" />
                     </Link>
-                  </div>
-                </div>
-              </div>
-            </Col>
-            
-            <Col lg={6} className="d-none d-lg-block">
-              <div className="hero-image-section">
-                <div className="hero-image-stack">
-                  <div className="hero-image-card hero-image-1">
-                    <img src={studentCenter} alt="Student Center" />
-                    <div className="image-overlay">
-                      <h5>Student Center</h5>
-                      <p>Modern facilities for student life</p>
-                    </div>
-                  </div>
-                  <div className="hero-image-card hero-image-2">
-                    <img src={scienceComplex} alt="Academic Buildings" />
-                    <div className="image-overlay">
-                      <h5>Academic Excellence</h5>
-                      <p>State-of-the-art learning spaces</p>
-                    </div>
-                  </div>
-                  <div className="hero-image-card hero-image-3">
-                    <img src={mensDormitory} alt="Campus Life" />
-                    <div className="image-overlay">
-                      <h5>Campus Community</h5>
-                      <p>Vibrant student community</p>
-                    </div>
                   </div>
                 </div>
               </div>
