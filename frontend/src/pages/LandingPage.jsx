@@ -80,23 +80,60 @@ export default function LandingPage() {
       >
         <Container className="hero-container text-white">
           <Row className="align-items-center">
-            <Col md={8} className="mx-auto">
-              
-              <h1 className="display-4 mb-3">🎓 University Online Student Service Center</h1>
-              <p className="lead mb-4">Your digital hub for all student services. Request transcripts, certificates, and academic documents online. Track applications and manage your academic needs with ease.</p>
-              <div className="hero-cta-section">
-                <div className="cta-buttons-small">
-                  <Link to="/login" className="small-btn small-btn-primary">
-                    <span className="small-btn-icon">🚀</span>
-                    <span className="small-btn-text">Login</span>
-                    <FaArrowRight className="small-btn-arrow" />
-                  </Link>
-                  
-                  <Link to="/register" className="small-btn small-btn-secondary">
-                    <span className="small-btn-icon">✨</span>
-                    <span className="small-btn-text">Register</span>
-                    <FaArrowRight className="small-btn-arrow" />
-                  </Link>
+            <Col lg={6} className="text-lg-start text-center mb-4 mb-lg-0">
+              <div className="hero-content">
+                <div className="hero-logo-section mb-4">
+                  <img 
+                    src={logoImage} 
+                    alt="University Logo" 
+                    className="hero-logo-main"
+                  />
+                </div>
+                <h1 className="display-4 mb-3">🎓 University Online Student Service Center</h1>
+                <p className="lead mb-4">Your digital hub for all student services. Request transcripts, certificates, and academic documents online. Track applications and manage your academic needs with ease.</p>
+                
+                <div className="hero-cta-section">
+                  <div className="cta-buttons-small">
+                    <Link to="/login" className="small-btn small-btn-primary">
+                      <span className="small-btn-icon">🚀</span>
+                      <span className="small-btn-text">Login</span>
+                      <FaArrowRight className="small-btn-arrow" />
+                    </Link>
+                    
+                    <Link to="/register" className="small-btn small-btn-secondary">
+                      <span className="small-btn-icon">✨</span>
+                      <span className="small-btn-text">Register</span>
+                      <FaArrowRight className="small-btn-arrow" />
+                    </Link>
+                  </div>
+                </div>
+              </div>
+            </Col>
+            
+            <Col lg={6} className="d-none d-lg-block">
+              <div className="hero-image-section">
+                <div className="hero-image-stack">
+                  <div className="hero-image-card hero-image-1">
+                    <img src={studentCenter} alt="Student Center" />
+                    <div className="image-overlay">
+                      <h5>Student Center</h5>
+                      <p>Modern facilities for student life</p>
+                    </div>
+                  </div>
+                  <div className="hero-image-card hero-image-2">
+                    <img src={scienceComplex} alt="Academic Buildings" />
+                    <div className="image-overlay">
+                      <h5>Academic Excellence</h5>
+                      <p>State-of-the-art learning spaces</p>
+                    </div>
+                  </div>
+                  <div className="hero-image-card hero-image-3">
+                    <img src={mensDormitory} alt="Campus Life" />
+                    <div className="image-overlay">
+                      <h5>Campus Community</h5>
+                      <p>Vibrant student community</p>
+                    </div>
+                  </div>
                 </div>
               </div>
             </Col>

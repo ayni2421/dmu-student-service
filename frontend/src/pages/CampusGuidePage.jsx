@@ -139,8 +139,8 @@ export default function CampusGuidePage() {
             </Col>
             <Col xs={6} md={3}>
               <div className="stat-card p-3 rounded" style={{ background: 'rgba(255,255,255,0.2)', backdropFilter: 'blur(10px)' }}>
-                <div className="display-6 fw-bold">{departments.length}</div>
-                <small>Departments</small>
+                <div className="display-6 fw-bold">8</div>
+                <small>Colleges</small>
               </div>
             </Col>
           </Row>
