@@ -21,8 +21,8 @@ export default function Navbar() {
       <div className="container">
         <Link className="navbar-brand d-flex align-items-center" to="/">
           <img src={logo} alt="DMU Logo" className="dmu-logo me-2" />
-          <span className="d-none d-sm-inline">DMU Service Hub</span>
-          <span className="d-inline d-sm-none">DMU</span>
+          <span className="d-none d-sm-inline">University Online Student Service Center</span>
+          <span className="d-inline d-sm-none">Student Services</span>
         </Link>
 
         <button 

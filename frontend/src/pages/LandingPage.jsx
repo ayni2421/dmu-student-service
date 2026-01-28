@@ -82,8 +82,8 @@ export default function LandingPage() {
           <Row className="align-items-center">
             <Col md={8} className="mx-auto">
               
-              <h1 className="display-4 mb-3">🎓 DMU Student Services Hub</h1>
-              <p className="lead mb-4">Your one-stop digital platform for all university services. Request documents, track applications, and manage your academic needs with ease.</p>
+              <h1 className="display-4 mb-3">🎓 University Online Student Service Center</h1>
+              <p className="lead mb-4">Your digital hub for all student services. Request transcripts, certificates, and academic documents online. Track applications and manage your academic needs with ease.</p>
               <div className="hero-cta-section">
                 <div className="cta-buttons-small">
                   <Link to="/login" className="small-btn small-btn-primary">
